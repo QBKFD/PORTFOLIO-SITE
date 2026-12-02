@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLASTRADIUS · OPARLI</title>
+  <meta name="description" content="BLASTRADIUS: a preregistered fault-injection benchmark that tests whether an LLM can find the root cause of an outage, against rule-based and statistical methods." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/case.css" />
+</head>
+<body>
+
+  <header class="nav is-scrolled" id="nav">
+    <div class="nav__inner">
+      <a href="../../index.html" class="nav__name">OPARLI</a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="../../index.html#projects">Projects</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#research">Research</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#about">About</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="case">
+    <a href="../../index.html#projects" class="case__back">← Back to projects</a>
+
+    <header class="case__head">
+      <p class="eyebrow eyebrow--accent">Project</p>
+      <h1 class="case__title">BLASTRADIUS</h1>
+      <p class="case__standfirst">
+        Can an LLM find the root cause of an outage? A fault-injection benchmark that breaks
+        a live microservice stack on purpose, records what happens, and scores rule-based,
+        statistical and Claude root cause analysis on the same evidence.
+      </p>
+      <p class="case__meta mono">
+        Python · Docker · Toxiproxy · OpenTelemetry · Jaeger · Prometheus · Claude API · McNemar, Holm
+        &nbsp;·&nbsp; <a href="https://github.com/QBKFD/BLASTRADIUS" target="_blank" rel="noopener">GitHub ↗</a>
+      </p>
+    </header>
+
+    <ol class="path">
+
+      <li class="stage" id="question">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">01 · The question</p>
+        <h2 class="stage__title">LLMs are pitched as on-call engineers. Nobody measured it fairly.</h2>
+        <p class="stage__body">
+          When a service breaks, someone has to work out which component caused it. LLMs are
+          increasingly sold for that job, but most demos are anecdotes: one incident, one good
+          answer. I wanted the validator's version of the question. Known faults, logged ground
+          truth, simple baselines to beat, and a test set the methods never saw while I built them.
+        </p>
+      </li>
+
+      <li class="stage" id="system">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">02 · The system under test</p>
+        <h2 class="stage__title">A small AI service, wired for observation</h2>
+        <p class="stage__body">
+          A gateway takes requests, checks a rate limit in Redis, asks a guardrail classifier
+          whether the prompt is allowed, and calls a mock of the Anthropic Messages API. Every
+          edge runs through a Toxiproxy proxy, every request leaves an OpenTelemetry trace in
+          Jaeger, and Prometheus and docker stats record the metrics. A load generator sends
+          30 requests per second of open-loop traffic.
+        </p>
+
+        <div class="fig" role="img" aria-label="Diagram: loadgen calls the gateway, which calls redis, the checker and mock_llm through Toxiproxy; faults F1 to F6 sit on those components">
+          <p class="fig__swipe" aria-hidden="true">swipe →</p>
+          <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f-arrow" d="M0 0 L10 5 L0 10 z"/></marker>
+            </defs>
+            <line class="f-edge" x1="130" y1="135" x2="238" y2="135" marker-end="url(#ar)"/>
+            <path class="f-edge" d="M360 120 C 420 70, 450 55, 508 55" marker-end="url(#ar)"/>
+            <line class="f-edge" x1="360" y1="135" x2="508" y2="135" marker-end="url(#ar)"/>
+            <path class="f-edge" d="M360 150 C 420 200, 450 215, 508 215" marker-end="url(#ar)"/>
+            <rect class="f-proxy" x="176" y="127" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="432" y="56" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="426" y="127" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="432" y="198" width="16" height="16" rx="3"/>
+
+            <rect class="f-node" x="20" y="108" width="110" height="54" rx="8"/>
+            <rect class="f-node f-node--key" x="240" y="102" width="120" height="66" rx="8"/>
+            <rect class="f-node" x="510" y="28" width="150" height="54" rx="8"/>
+            <rect class="f-node" x="510" y="108" width="150" height="54" rx="8"/>
+            <rect class="f-node" x="510" y="188" width="150" height="54" rx="8"/>
+
+            <text class="f-title" x="75" y="140" text-anchor="middle">loadgen</text>
+            <text class="f-title" x="300" y="132" text-anchor="middle">gateway</text>
+            <text class="f-sub" x="300" y="150" text-anchor="middle">orchestrator</text>
+            <text class="f-title" x="585" y="52" text-anchor="middle">redis</text>
+            <text class="f-sub" x="585" y="70" text-anchor="middle">rate-limit counter</text>
+            <text class="f-title" x="585" y="132" text-anchor="middle">checker</text>
+            <text class="f-sub" x="585" y="150" text-anchor="middle">guardrail, fails closed</text>
+            <text class="f-title" x="585" y="212" text-anchor="middle">mock_llm</text>
+            <text class="f-sub" x="585" y="230" text-anchor="middle">Messages API mock</text>
+
+            <text class="f-fault" x="672" y="59">F2</text>
+            <text class="f-fault" x="672" y="139">F4 F5 F6</text>
+            <text class="f-fault" x="672" y="219">F1 F3</text>
+            <text class="f-sub" x="20" y="262">small squares: Toxiproxy on every edge · traces to Jaeger · metrics to Prometheus</text>
+          </svg>
+        </div>
+      </li>
+
+      <li class="stage" id="faults">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">03 · Breaking it on purpose</p>
+        <h2 class="stage__title">Six faults, each with logged ground truth</h2>
+        <p class="stage__body">
+          Each run starts clean, settles under load, then one fault is injected for 120 seconds,
+          or nothing at all in a control run. The injector writes down what it broke and when.
+          The methods never see that log: they get the recording and the incident time, and must
+          name the component and the type of fault.
+        </p>
+        <ul class="flist">
+          <li><span class="flist__id">F1</span><span class="flist__what">LLM returns 503 on every call</span><span class="flist__where">mock_llm</span></li>
+          <li><span class="flist__id">F2</span><span class="flist__what">Redis container stopped</span><span class="flist__where">redis</span></li>
+          <li><span class="flist__id">F3</span><span class="flist__what">LLM rate limit at 30% of normal, with retries</span><span class="flist__where">mock_llm</span></li>
+          <li><span class="flist__id">F4</span><span class="flist__what">CPU saturated inside the checker</span><span class="flist__where">checker</span></li>
+          <li><span class="flist__id">F5</span><span class="flist__what">Checker process killed</span><span class="flist__where">checker</span></li>
+          <li><span class="flist__id">F6</span><span class="flist__what">Bad policy file loaded, blocks everything</span><span class="flist__where">checker</span></li>
+        </ul>
+      </li>
+
+      <li class="stage" id="design">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">04 · Preregistration</p>
+        <h2 class="stage__title">Tune on dev, freeze, then touch the test set once</h2>
+        <p class="stage__body">
+          The methods are a rule baseline, a z-score statistical detector, Claude Haiku on every
+          run, Claude Opus on a subset, and a random baseline. Thresholds and prompts were tuned
+          on 35 dev runs only. Then the code was tagged and frozen, and the runner refuses test
+          seeds unless that tag is in the history. The primary comparison, an exact McNemar test
+          against the rule baseline with Holm correction, was written down before any test run
+          was scored.
+        </p>
+
+        <div class="fig" role="img" aria-label="Pipeline: inject a fault, record traces and metrics, hide the ground truth, diagnose with each method, score against the injector log">
+          <p class="fig__swipe" aria-hidden="true">swipe →</p>
+          <svg viewBox="0 0 760 130" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f-arrow" d="M0 0 L10 5 L0 10 z"/></marker>
+            </defs>
+            <g>
+              <rect class="f-node f-node--hot" x="4" y="34" width="132" height="80" rx="8"/>
+              <rect class="f-node" x="160" y="34" width="132" height="80" rx="8"/>
+              <rect class="f-node" x="316" y="34" width="132" height="80" rx="8"/>
+              <rect class="f-node" x="472" y="34" width="132" height="80" rx="8"/>
+              <rect class="f-node f-node--key" x="628" y="34" width="128" height="80" rx="8"/>
+            </g>
+            <line class="f-edge" x1="137" y1="74" x2="156" y2="74" marker-end="url(#ar2)"/>
+            <line class="f-edge" x1="293" y1="74" x2="312" y2="74" marker-end="url(#ar2)"/>
+            <line class="f-edge" x1="449" y1="74" x2="468" y2="74" marker-end="url(#ar2)"/>
+            <line class="f-edge" x1="605" y1="74" x2="624" y2="74" marker-end="url(#ar2)"/>
+            <text class="f-step" x="70" y="22" text-anchor="middle">01 INJECT</text>
+            <text class="f-step" x="226" y="22" text-anchor="middle">02 RECORD</text>
+            <text class="f-step" x="382" y="22" text-anchor="middle">03 HIDE TRUTH</text>
+            <text class="f-step" x="538" y="22" text-anchor="middle">04 DIAGNOSE</text>
+            <text class="f-step" x="692" y="22" text-anchor="middle">05 SCORE</text>
+            <text class="f-title" x="70" y="72" text-anchor="middle">Seeded fault</text>
+            <text class="f-sub" x="70" y="92" text-anchor="middle">truth logged</text>
+            <text class="f-title" x="226" y="72" text-anchor="middle">Traces, metrics</text>
+            <text class="f-sub" x="226" y="92" text-anchor="middle">Jaeger, Prometheus</text>
+            <text class="f-title" x="382" y="72" text-anchor="middle">Recording only</text>
+            <text class="f-sub" x="382" y="92" text-anchor="middle">leakage guard tested</text>
+            <text class="f-title" x="538" y="72" text-anchor="middle">5 methods</text>
+            <text class="f-sub" x="538" y="92" text-anchor="middle">frozen before test</text>
+            <text class="f-title" x="692" y="72" text-anchor="middle">vs ground truth</text>
+            <text class="f-sub" x="692" y="92" text-anchor="middle">McNemar, Holm</text>
+          </svg>
+        </div>
+      </li>
+
+      <li class="stage" id="results">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">05 · Results on 92 held-out runs</p>
+        <h2 class="stage__title">Everyone finds the fault. Not everyone stays quiet when nothing is wrong.</h2>
+        <p class="stage__body">
+          Every method except random named the right component in all 78 test fault runs, so the
+          preregistered test found no difference: on a shallow system with loud faults, a simple
+          z-score detector matches Claude. The methods split on the 14 control runs, where nothing
+          was broken. The rule baseline raised a false alarm in 5 of them, the statistical
+          detector in none.
+        </p>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__num"><span data-countup="78" data-decimals="0">0</span>/78</div>
+            <div class="stat__label">faults localised, every method</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num"><span data-countup="92" data-decimals="0">0</span></div>
+            <div class="stat__label">held-out test runs</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num">€0.0006</div>
+            <div class="stat__label">per Claude Haiku diagnosis</div>
+          </div>
+        </div>
+
+        <div class="bench" aria-label="False alarm rate on no-fault control runs per method">
+          <p class="bench__headline">False alarms on runs where nothing broke</p>
+          <div class="bench__row">
+            <span>Rules</span>
+            <span class="bench__track"><span class="bench__fill bench__fill--accent" data-width="36%"></span></span>
+            <span>5/14</span>
+          </div>
+          <div class="bench__row">
+            <span>Haiku</span>
+            <span class="bench__track"><span class="bench__fill" data-width="7%"></span></span>
+            <span>1/14</span>
+          </div>
+          <div class="bench__row">
+            <span>Statistical</span>
+            <span class="bench__track"><span class="bench__fill" data-width="0%"></span></span>
+            <span>0/14</span>
+          </div>
+          <div class="bench__row">
+            <span>Opus</span>
+            <span class="bench__track"><span class="bench__fill" data-width="0%"></span></span>
+            <span>0/12</span>
+          </div>
+        </div>
+        <p class="stat__caption">
+          Full view, 120 s of evidence. Opus ran on a 60-run subset. On fault type, Haiku was right
+          in 71 of 78 runs and Opus in all 48 of its subset, at about €0.024 per call.
+        </p>
+      </li>
+
+      <li class="stage" id="artefact">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">06 · Checking my own benchmark</p>
+        <h2 class="stage__title">The false alarms were a measurement artefact</h2>
+        <p class="stage__body">
+          All five rule false alarms said the same thing: mock_llm running out of memory. It
+          wasn't. docker stats counts reclaimable kernel cache as used memory, so the reading
+          drifted towards the rule's 90% threshold on a healthy container. I confirmed it on a dev
+          control with the cgroup memory breakdown. I kept the metric for the test set so the
+          methods saw the data they were tuned on, documented the cause, and fixed it in the next
+          version.
+        </p>
+      </li>
+
+      <li class="stage" id="next">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">07 · Next · v0.2 in build</p>
+        <h2 class="stage__title">Put distance between cause and symptoms</h2>
+        <p class="stage__body">
+          The ceiling is a finding, but it also says the system is too easy: the broken component
+          is always one hop from the gateway. Version 0.2 has ten containers, call chains three to
+          four hops deep, Redis shared by three services, retries, fallbacks and an async worker,
+          so a fault deep down shows up somewhere else. Ten graded fault conditions, from 5% errors
+          to a silent empty index, and control runs with decoys. Same pipeline: dev, freeze, test.
+        </p>
+        <p class="stage__body">
+          Capacity and debug runs are done on the server. Recording comes next.
+        </p>
+      </li>
+
+    </ol>
+  </main>
+
+  <script src="../../js/case.js" defer></script>
+</body>
+</html>
