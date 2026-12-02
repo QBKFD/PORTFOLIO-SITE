@@ -482,3 +482,47 @@
   .bench__fill, .sviz__fill { transition: none; }
   .path::after { height: calc(100% - 12px); }  /* rail simply shown, no scroll animation */
 }
+
+/* ---------- static diagrams (inline SVG, themed by CSS vars) ---------- */
+.fig {
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-raise);
+  padding: 18px 20px;
+  overflow-x: auto;
+}
+.fig svg { display: block; width: 100%; height: auto; min-width: 560px; }
+.fig .f-node { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.fig .f-node--key { stroke: var(--grey-line); }
+.fig .f-node--hot { stroke: var(--accent); }
+.fig .f-edge { stroke: var(--text-dim); stroke-width: 1.5; fill: none; }
+.fig .f-arrow { fill: var(--text-dim); }
+.fig .f-proxy { fill: var(--bg-raise); stroke: var(--text-dim); stroke-width: 1.2; }
+.fig .f-title { fill: var(--text); font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+.fig .f-sub { fill: var(--text-dim); font-family: var(--font-mono); font-size: 10.5px; }
+.fig .f-step { fill: var(--accent-dim); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; }
+.fig .f-fault { fill: var(--accent); font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+.fig__note { font-size: 0.95rem; color: var(--text-dim); margin: 14px 0 0; max-width: 62ch; }
+
+/* ---------- fault list ---------- */
+.flist {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  max-width: 620px;
+  border-top: 1px solid var(--line);
+}
+.flist li {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.97rem;
+}
+.flist__id { font-family: var(--font-mono); font-size: 12px; color: var(--accent-dim); padding-top: 3px; }
+.flist__what { color: var(--text-body); }
+.flist__where { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); padding-top: 3px; }
+.fig__swipe { display: none; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin: 0 0 8px; }
+@media (max-width: 600px) { .fig__swipe { display: block; } }
