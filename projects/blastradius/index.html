@@ -38,11 +38,12 @@
       <h1 class="case__title">BLASTRADIUS</h1>
       <p class="case__standfirst">
         Can an LLM find the root cause of an outage? A fault-injection benchmark that breaks
-        a live microservice stack on purpose, records what happens, and scores rule-based,
-        statistical and Claude root cause analysis on the same evidence.
+        a live ten-container AI service on purpose, records what happens, and scores rule-based,
+        statistical and Claude root cause analysis on the same evidence. Preregistered, frozen
+        before the test set, 84 held-out runs.
       </p>
       <p class="case__meta mono">
-        Python · Docker · Toxiproxy · OpenTelemetry · Jaeger · Prometheus · Claude API · McNemar, Holm
+        Python · Docker · Toxiproxy · OpenTelemetry · Jaeger · Prometheus · Redis · Claude API · McNemar, Holm
         &nbsp;·&nbsp; <a href="https://github.com/QBKFD/BLASTRADIUS" target="_blank" rel="noopener">GitHub ↗</a>
       </p>
     </header>
@@ -63,51 +64,71 @@
 
       <li class="stage" id="system">
         <span class="stage__node" aria-hidden="true"></span>
-        <p class="stage__label">02 · The system under test</p>
-        <h2 class="stage__title">A small AI service, wired for observation</h2>
+        <p class="stage__label">02 · The system under test (v0.2)</p>
+        <h2 class="stage__title">Ten containers, built so the symptoms show up somewhere else</h2>
         <p class="stage__body">
-          A gateway takes requests, checks a rate limit in Redis, asks a guardrail classifier
-          whether the prompt is allowed, and calls a mock of the Anthropic Messages API. Every
-          edge runs through a Toxiproxy proxy, every request leaves an OpenTelemetry trace in
-          Jaeger, and Prometheus and docker stats record the metrics. A load generator sends
-          30 requests per second of open-loop traffic.
+          A gateway checks a rate limit in Redis, asks a prompt classifier for a verdict and calls
+          a mock of the Anthropic Messages API. The classifier asks a retriever for similar known
+          attacks, and the retriever caches embeddings in Redis. An async worker consumes an audit
+          stream, has the mock LLM summarise it and the retriever index it. Timeouts, retries and
+          fallbacks move symptoms away from their cause: with Redis down the gateway still
+          answers, because the rate limit fails open.
         </p>
-
-        <div class="fig" role="img" aria-label="Diagram: loadgen calls the gateway, which calls redis, the checker and mock_llm through Toxiproxy; faults F1 to F6 sit on those components">
+        <p class="stage__body">
+          All nine edges run through Toxiproxy, traces go to Jaeger and metrics to Prometheus. A
+          load generator sends 20 requests per second, a fifth of them malicious prompts.
+        </p>
+        <div class="fig" role="img" aria-label="Diagram: loadgen calls the gateway, which calls redis, the checker and mock_llm; the checker calls the retriever, which uses redis; a worker reads an audit stream from redis and calls mock_llm and the retriever. Faults G01 to G15 sit on these components.">
           <p class="fig__swipe" aria-hidden="true">swipe →</p>
-          <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f-arrow" d="M0 0 L10 5 L0 10 z"/></marker>
             </defs>
-            <line class="f-edge" x1="130" y1="135" x2="238" y2="135" marker-end="url(#ar)"/>
-            <path class="f-edge" d="M360 120 C 420 70, 450 55, 508 55" marker-end="url(#ar)"/>
-            <line class="f-edge" x1="360" y1="135" x2="508" y2="135" marker-end="url(#ar)"/>
-            <path class="f-edge" d="M360 150 C 420 200, 450 215, 508 215" marker-end="url(#ar)"/>
-            <rect class="f-proxy" x="176" y="127" width="16" height="16" rx="3"/>
-            <rect class="f-proxy" x="432" y="56" width="16" height="16" rx="3"/>
-            <rect class="f-proxy" x="426" y="127" width="16" height="16" rx="3"/>
-            <rect class="f-proxy" x="432" y="198" width="16" height="16" rx="3"/>
-
-            <rect class="f-node" x="20" y="108" width="110" height="54" rx="8"/>
-            <rect class="f-node f-node--key" x="240" y="102" width="120" height="66" rx="8"/>
-            <rect class="f-node" x="510" y="28" width="150" height="54" rx="8"/>
-            <rect class="f-node" x="510" y="108" width="150" height="54" rx="8"/>
-            <rect class="f-node" x="510" y="188" width="150" height="54" rx="8"/>
-
-            <text class="f-title" x="75" y="140" text-anchor="middle">loadgen</text>
-            <text class="f-title" x="300" y="132" text-anchor="middle">gateway</text>
-            <text class="f-sub" x="300" y="150" text-anchor="middle">orchestrator</text>
-            <text class="f-title" x="585" y="52" text-anchor="middle">redis</text>
-            <text class="f-sub" x="585" y="70" text-anchor="middle">rate-limit counter</text>
-            <text class="f-title" x="585" y="132" text-anchor="middle">checker</text>
-            <text class="f-sub" x="585" y="150" text-anchor="middle">guardrail, fails closed</text>
-            <text class="f-title" x="585" y="212" text-anchor="middle">mock_llm</text>
-            <text class="f-sub" x="585" y="230" text-anchor="middle">Messages API mock</text>
-
-            <text class="f-fault" x="672" y="59">F2</text>
-            <text class="f-fault" x="672" y="139">F4 F5 F6</text>
-            <text class="f-fault" x="672" y="219">F1 F3</text>
-            <text class="f-sub" x="20" y="262">small squares: Toxiproxy on every edge · traces to Jaeger · metrics to Prometheus</text>
+            <line class="f-edge" x1="110" y1="160" x2="158" y2="160" marker-end="url(#ar)"/>
+            <line class="f-edge" x1="280" y1="160" x2="348" y2="160" marker-end="url(#ar)"/>
+            <path class="f-edge" d="M262 128 C 290 62, 312 52, 348 52" marker-end="url(#ar)"/>
+            <path class="f-edge" d="M262 192 C 290 258, 312 268, 348 268" marker-end="url(#ar)"/>
+            <line class="f-edge" x1="480" y1="160" x2="558" y2="160" marker-end="url(#ar)"/>
+            <path class="f-edge" d="M600 128 C 600 80, 560 52, 482 52" marker-end="url(#ar)"/>
+            <line class="f-edge" x1="684" y1="240" x2="684" y2="194" marker-end="url(#ar)"/>
+            <line class="f-edge" x1="560" y1="268" x2="482" y2="268" marker-end="url(#ar)"/>
+            <path class="f-edge" d="M710 262 C 762 220, 756 30, 482 38" marker-end="url(#ar)"/>
+            <rect class="f-proxy" x="126" y="152" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="306" y="152" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="296" y="58" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="296" y="246" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="511" y="152" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="572" y="68" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="676" y="209" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="513" y="260" width="16" height="16" rx="3"/>
+            <rect class="f-proxy" x="733" y="128" width="16" height="16" rx="3"/>
+            <rect class="f-node" x="10" y="134" width="100" height="52" rx="8"/>
+            <rect class="f-node f-node--key" x="160" y="128" width="120" height="64" rx="8"/>
+            <rect class="f-node" x="350" y="20" width="130" height="64" rx="8"/>
+            <rect class="f-node" x="350" y="128" width="130" height="64" rx="8"/>
+            <rect class="f-node" x="350" y="236" width="130" height="64" rx="8"/>
+            <rect class="f-node" x="560" y="128" width="150" height="64" rx="8"/>
+            <rect class="f-node" x="560" y="242" width="150" height="58" rx="8"/>
+            <text class="f-title" x="60" y="165" text-anchor="middle">loadgen</text>
+            <text class="f-title" x="220" y="156" text-anchor="middle">gateway</text>
+            <text class="f-sub" x="220" y="174" text-anchor="middle">entry point</text>
+            <text class="f-title" x="415" y="48" text-anchor="middle">redis</text>
+            <text class="f-sub" x="415" y="66" text-anchor="middle">limit·cache·stream</text>
+            <text class="f-title" x="415" y="156" text-anchor="middle">checker</text>
+            <text class="f-sub" x="415" y="174" text-anchor="middle">prompt classifier</text>
+            <text class="f-title" x="415" y="264" text-anchor="middle">mock_llm</text>
+            <text class="f-sub" x="415" y="282" text-anchor="middle">Messages API mock</text>
+            <text class="f-title" x="635" y="156" text-anchor="middle">retriever</text>
+            <text class="f-sub" x="635" y="174" text-anchor="middle">known-attack search</text>
+            <text class="f-title" x="635" y="267" text-anchor="middle">worker</text>
+            <text class="f-sub" x="635" y="285" text-anchor="middle">async audit consumer</text>
+            <text class="f-fault" x="160" y="210">G15</text>
+            <text class="f-fault" x="350" y="100">G10 G11</text>
+            <text class="f-fault" x="350" y="208">G12</text>
+            <text class="f-fault" x="350" y="316">G01 G03</text>
+            <text class="f-fault" x="560" y="210">G06 G07 G09</text>
+            <text class="f-fault" x="560" y="316">G14</text>
+            <text class="f-sub" x="10" y="336">small squares: Toxiproxy on all 9 edges · traces to Jaeger · metrics to Prometheus · fault IDs under their component</text>
           </svg>
         </div>
       </li>
@@ -115,21 +136,32 @@
       <li class="stage" id="faults">
         <span class="stage__node" aria-hidden="true"></span>
         <p class="stage__label">03 · Breaking it on purpose</p>
-        <h2 class="stage__title">Six faults, each with logged ground truth</h2>
+        <h2 class="stage__title">Ten faults, two of them silent, and three kinds of decoy</h2>
         <p class="stage__body">
-          Each run starts clean, settles under load, then one fault is injected for 120 seconds,
-          or nothing at all in a control run. The injector writes down what it broke and when.
-          The methods never see that log: they get the recording and the incident time, and must
-          name the component and the type of fault.
+          Each run starts clean, settles under load, then one fault is injected for 120 seconds.
+          The injector writes down what it broke and when. The methods never see that log or the
+          fault catalogue: they get the recording, the incident time and a description of the
+          topology, and choose from 7 components (including none) and 9 fault types.
         </p>
         <ul class="flist">
-          <li><span class="flist__id">F1</span><span class="flist__what">LLM returns 503 on every call</span><span class="flist__where">mock_llm</span></li>
-          <li><span class="flist__id">F2</span><span class="flist__what">Redis container stopped</span><span class="flist__where">redis</span></li>
-          <li><span class="flist__id">F3</span><span class="flist__what">LLM rate limit at 30% of normal, with retries</span><span class="flist__where">mock_llm</span></li>
-          <li><span class="flist__id">F4</span><span class="flist__what">CPU saturated inside the checker</span><span class="flist__where">checker</span></li>
-          <li><span class="flist__id">F5</span><span class="flist__what">Checker process killed</span><span class="flist__where">checker</span></li>
-          <li><span class="flist__id">F6</span><span class="flist__what">Bad policy file loaded, blocks everything</span><span class="flist__where">checker</span></li>
+          <li><span class="flist__id">G01</span><span class="flist__what">LLM returns 503 on 5% of calls</span><span class="flist__where">mock_llm</span></li>
+          <li><span class="flist__id">G03</span><span class="flist__what">LLM returns 503 on 50% of calls</span><span class="flist__where">mock_llm</span></li>
+          <li><span class="flist__id">G06</span><span class="flist__what">+500 ms latency on both retriever links</span><span class="flist__where">retriever</span></li>
+          <li><span class="flist__id">G07</span><span class="flist__what">CPU saturated inside the retriever</span><span class="flist__where">retriever</span></li>
+          <li><span class="flist__id">G09</span><span class="flist__what">Index pointed at an empty attack corpus (silent)</span><span class="flist__where">retriever</span></li>
+          <li><span class="flist__id">G10</span><span class="flist__what">Redis container stopped</span><span class="flist__where">redis</span></li>
+          <li><span class="flist__id">G11</span><span class="flist__what">10% packet loss on Redis</span><span class="flist__where">redis</span></li>
+          <li><span class="flist__id">G12</span><span class="flist__what">500 on half the calls, 10 s on, 20 s off</span><span class="flist__where">checker</span></li>
+          <li><span class="flist__id">G14</span><span class="flist__what">Memory pushed to 95% of the worker's limit</span><span class="flist__where">worker</span></li>
+          <li><span class="flist__id">G15</span><span class="flist__what">Gateway's checker timeout cut to 12 ms (silent)</span><span class="flist__where">gateway</span></li>
         </ul>
+        <p class="stage__body">
+          G09 produces no errors at all: the checker just blocks fewer malicious prompts, and the
+          cause sits one hop below it. G15 makes the checker look broken while the cause is the
+          entry point. Three control types have no fault: a plain run, a load spike to 1.5× for
+          60 seconds, and a graceful restart of the worker. Naming any culprit on a control is a
+          false alarm.
+        </p>
       </li>
 
       <li class="stage" id="design">
@@ -137,14 +169,17 @@
         <p class="stage__label">04 · Preregistration</p>
         <h2 class="stage__title">Tune on dev, freeze, then touch the test set once</h2>
         <p class="stage__body">
-          The methods are a rule baseline, a z-score statistical detector, Claude Haiku on every
-          run, Claude Opus on a subset, and a random baseline. Thresholds and prompts were tuned
-          on 35 dev runs only. Then the code was tagged and frozen, and the runner refuses test
-          seeds unless that tag is in the history. The primary comparison, an exact McNemar test
-          against the rule baseline with Holm correction, was written down before any test run
-          was scored.
+          Five methods: a rule baseline, a z-score statistical method, Claude Haiku on every run,
+          Claude Opus on every run through the batch API, and a random baseline. Thresholds and
+          the prompt were tuned on 29 dev runs. Then the code was tagged and frozen, and the
+          runner refuses test seeds unless that tag is in the history of a clean checkout. Six
+          primary tests were written down before any test run was scored: each method against the
+          rules on accuracy and on false alarms, exact McNemar, Holm-corrected.
         </p>
-
+        <p class="stage__body">
+          The test set was planned at 110 runs. I stopped recording at a block boundary, before
+          any scoring, which leaves 84: six runs per fault and eight per control type.
+        </p>
         <div class="fig" role="img" aria-label="Pipeline: inject a fault, record traces and metrics, hide the ground truth, diagnose with each method, score against the injector log">
           <p class="fig__swipe" aria-hidden="true">swipe →</p>
           <svg viewBox="0 0 760 130" xmlns="http://www.w3.org/2000/svg">
@@ -183,87 +218,139 @@
 
       <li class="stage" id="results">
         <span class="stage__node" aria-hidden="true"></span>
-        <p class="stage__label">05 · Results on 92 held-out runs</p>
-        <h2 class="stage__title">Everyone finds the fault. Not everyone stays quiet when nothing is wrong.</h2>
+        <p class="stage__label">05 · Results on 84 held-out runs</p>
+        <h2 class="stage__title">Opus finds the cause far more often, and cries wolf more often too</h2>
         <p class="stage__body">
-          Every method except random named the right component in all 78 test fault runs, so the
-          preregistered test found no difference: on a shallow system with loud faults, a simple
-          z-score detector matches Claude. The methods split on the 14 control runs, where nothing
-          was broken. The rule baseline raised a false alarm in 5 of them, the statistical
-          detector in none.
+          On the 60 fault runs Claude Opus named the faulty component first in 55, the rule
+          baseline in 38: +28 points, p = 0.0005 after Holm, the only one of the three accuracy
+          tests that rejects. Haiku and the statistical method are ahead of the rules by 8 and 7
+          points, not significant at this sample size. On the 24 controls where nothing broke,
+          Opus named a culprit 8 times; the rules and the statistical method never did
+          (p = 0.039 after Holm).
         </p>
-
         <div class="stats">
           <div class="stat">
-            <div class="stat__num"><span data-countup="78" data-decimals="0">0</span>/78</div>
-            <div class="stat__label">faults localised, every method</div>
+            <div class="stat__num"><span data-countup="92" data-decimals="0">0</span>%</div>
+            <div class="stat__label">Opus top-1 component, 55 of 60</div>
           </div>
           <div class="stat">
-            <div class="stat__num"><span data-countup="92" data-decimals="0">0</span></div>
-            <div class="stat__label">held-out test runs</div>
+            <div class="stat__num">+<span data-countup="28" data-decimals="0">0</span></div>
+            <div class="stat__label">points over rules, p = 0.0005 (Holm)</div>
           </div>
           <div class="stat">
-            <div class="stat__num">€0.0006</div>
-            <div class="stat__label">per Claude Haiku diagnosis</div>
+            <div class="stat__num">€0.015</div>
+            <div class="stat__label">per Opus diagnosis, batch API</div>
           </div>
         </div>
-
-        <div class="bench" aria-label="False alarm rate on no-fault control runs per method">
-          <p class="bench__headline">False alarms on runs where nothing broke</p>
+        <div class="bench" aria-label="Top-1 component accuracy on 60 fault runs per method">
+          <p class="bench__headline">Right component named first, 60 fault runs</p>
           <div class="bench__row">
-            <span>Rules</span>
-            <span class="bench__track"><span class="bench__fill bench__fill--accent" data-width="36%"></span></span>
-            <span>5/14</span>
+            <span>Opus</span>
+            <span class="bench__track"><span class="bench__fill bench__fill--accent" data-width="92%"></span></span>
+            <span>55/60</span>
           </div>
           <div class="bench__row">
             <span>Haiku</span>
-            <span class="bench__track"><span class="bench__fill" data-width="7%"></span></span>
-            <span>1/14</span>
+            <span class="bench__track"><span class="bench__fill" data-width="72%"></span></span>
+            <span>43/60</span>
+          </div>
+          <div class="bench__row">
+            <span>Statistical</span>
+            <span class="bench__track"><span class="bench__fill" data-width="70%"></span></span>
+            <span>42/60</span>
+          </div>
+          <div class="bench__row">
+            <span>Rules</span>
+            <span class="bench__track"><span class="bench__fill" data-width="63%"></span></span>
+            <span>38/60</span>
+          </div>
+          <div class="bench__row">
+            <span>Random</span>
+            <span class="bench__track"><span class="bench__fill" data-width="17%"></span></span>
+            <span>10/60</span>
+          </div>
+        </div>
+        <div class="bench" aria-label="False alarm rate on 24 no-fault control runs per method">
+          <p class="bench__headline">False alarms on 24 runs where nothing broke</p>
+          <div class="bench__row">
+            <span>Opus</span>
+            <span class="bench__track"><span class="bench__fill bench__fill--accent" data-width="33%"></span></span>
+            <span>8/24</span>
+          </div>
+          <div class="bench__row">
+            <span>Haiku</span>
+            <span class="bench__track"><span class="bench__fill" data-width="12.5%"></span></span>
+            <span>3/24</span>
           </div>
           <div class="bench__row">
             <span>Statistical</span>
             <span class="bench__track"><span class="bench__fill" data-width="0%"></span></span>
-            <span>0/14</span>
+            <span>0/24</span>
           </div>
           <div class="bench__row">
-            <span>Opus</span>
+            <span>Rules</span>
             <span class="bench__track"><span class="bench__fill" data-width="0%"></span></span>
-            <span>0/12</span>
+            <span>0/24</span>
           </div>
         </div>
         <p class="stat__caption">
-          Full view, 120 s of evidence. Opus ran on a 60-run subset. On fault type, Haiku was right
-          in 71 of 78 runs and Opus in all 48 of its subset, at about €0.024 per call.
+          Full view, 120 s of evidence. Opus had the right component in its top three on all 60
+          fault runs. Haiku cost about €0.0009 per diagnosis on the standard API.
         </p>
       </li>
 
-      <li class="stage" id="artefact">
+      <li class="stage" id="where">
         <span class="stage__node" aria-hidden="true"></span>
-        <p class="stage__label">06 · Checking my own benchmark</p>
-        <h2 class="stage__title">The false alarms were a measurement artefact</h2>
+        <p class="stage__label">06 · Where they differ</p>
+        <h2 class="stage__title">Silent faults separate the methods; a restart fools the strongest one</h2>
         <p class="stage__body">
-          All five rule false alarms said the same thing: mock_llm running out of memory. It
-          wasn't. docker stats counts reclaimable kernel cache as used memory, so the reading
-          drifted towards the rule's 90% threshold on a healthy container. I confirmed it on a dev
-          control with the cgroup memory breakdown. I kept the metric for the test set so the
-          methods saw the data they were tuned on, documented the cause, and fixed it in the next
-          version.
+          Only Opus localised G15, the gateway's own timeout misconfiguration, in 6 of 6 runs; the
+          others followed the symptoms to a healthy checker or mock_llm. Both LLMs caught the
+          Redis packet loss every time, which the rules and the statistical method never did.
+          G09, the silent empty index, stayed the hardest: Opus 2 of 6, everyone else 0. And six
+          of Opus's eight false alarms were the restart decoy, where it blamed a worker that had
+          only restarted gracefully.
+        </p>
+        <div class="heat-wrap">
+          <div class="heat" role="table" aria-label="Runs out of 6 where each method named the right component first, per fault">
+            <div class="heat__row" role="row">
+              <span class="heat__head" role="columnheader"></span>
+              <span class="heat__head" role="columnheader">G01</span><span class="heat__head" role="columnheader">G03</span><span class="heat__head" role="columnheader">G06</span><span class="heat__head" role="columnheader">G07</span><span class="heat__head" role="columnheader">G09</span><span class="heat__head" role="columnheader">G10</span><span class="heat__head" role="columnheader">G11</span><span class="heat__head" role="columnheader">G12</span><span class="heat__head" role="columnheader">G14</span><span class="heat__head" role="columnheader">G15</span>
+            </div>
+            <div class="heat__row" role="row"><span class="heat__name" role="rowheader">Rules</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:0">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:1">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:2">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:3">6</span><span class="heat__cell" role="cell" style="--k:0;--i:4">0</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:5">6</span><span class="heat__cell" role="cell" style="--k:0;--i:6">0</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:7">6</span><span class="heat__cell" role="cell" style="--k:2;--i:8">2</span><span class="heat__cell" role="cell" style="--k:0;--i:9">0</span></div>
+            <div class="heat__row" role="row"><span class="heat__name" role="rowheader">Statistical</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:10">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:11">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:12">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:13">6</span><span class="heat__cell" role="cell" style="--k:0;--i:14">0</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:15">6</span><span class="heat__cell" role="cell" style="--k:0;--i:16">0</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:17">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:18">6</span><span class="heat__cell" role="cell" style="--k:0;--i:19">0</span></div>
+            <div class="heat__row" role="row"><span class="heat__name" role="rowheader">Haiku</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:5;--i:20">5</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:21">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:22">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:5;--i:23">5</span><span class="heat__cell" role="cell" style="--k:0;--i:24">0</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:5;--i:25">5</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:26">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:4;--i:27">4</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:28">6</span><span class="heat__cell" role="cell" style="--k:0;--i:29">0</span></div>
+            <div class="heat__row" role="row"><span class="heat__name" role="rowheader">Opus</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:30">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:31">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:5;--i:32">5</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:33">6</span><span class="heat__cell" role="cell" style="--k:2;--i:34">2</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:35">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:36">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:37">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:38">6</span><span class="heat__cell heat__cell--hi" role="cell" style="--k:6;--i:39">6</span></div>
+          </div>
+        </div>
+        <p class="stat__caption">Runs out of 6 where the method named the right component first. Full view, 120 s cut.</p>
+      </li>
+
+      <li class="stage" id="ceiling">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">07 · Why v0.2 exists</p>
+        <h2 class="stage__title">Version 0.1 hit the ceiling</h2>
+        <p class="stage__body">
+          Version 0.1 was one gateway and three services with six loud faults. On its 92
+          held-out runs every method except random named the right component in all 78 fault
+          runs, so the preregistered test had nothing to separate. The methods split only on
+          false alarms: the rule baseline raised 5 in 14 controls, all from docker stats counting
+          reclaimable kernel cache as used memory, a measurement artefact I confirmed with the
+          cgroup breakdown and documented. A benchmark everyone aces measures nothing, so v0.2
+          puts distance between cause and symptoms.
         </p>
       </li>
 
-      <li class="stage" id="next">
+      <li class="stage" id="limits">
         <span class="stage__node" aria-hidden="true"></span>
-        <p class="stage__label">07 · Next · v0.2 in build</p>
-        <h2 class="stage__title">Put distance between cause and symptoms</h2>
+        <p class="stage__label">08 · Limits</p>
+        <h2 class="stage__title">What this does not show</h2>
         <p class="stage__body">
-          The ceiling is a finding, but it also says the system is too easy: the broken component
-          is always one hop from the gateway. Version 0.2 has ten containers, call chains three to
-          four hops deep, Redis shared by three services, retries, fallbacks and an async worker,
-          so a fault deep down shows up somewhere else. Ten graded fault conditions, from 5% errors
-          to a silent empty index, and control runs with decoys. Same pipeline: dev, freeze, test.
-        </p>
-        <p class="stage__body">
-          Capacity and debug runs are done on the server. Recording comes next.
+          84 test runs instead of 110, so the intervals are wider than planned, and six runs per
+          fault: 6 of 6 still has a 95% interval of 0.61 to 1.00. The LLMs ran at low effort, so
+          the numbers describe that setting, not the models' best. The system is small and runs
+          on one shared server, the person who wrote the faults also wrote the rule baseline,
+          and every method is told when the incident started, so detection is not measured.
         </p>
       </li>
 

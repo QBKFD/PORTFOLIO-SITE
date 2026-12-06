@@ -47,6 +47,13 @@
 }
 .case__meta a { color: var(--text-dim); text-decoration: none; }
 .case__meta a:hover { color: var(--accent); }
+.case__standfirst a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--grey-line);
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.case__standfirst a:hover { color: var(--accent); border-color: var(--accent); }
 .case__soon { color: var(--accent-dim); }
 .case__note {
   margin: 18px 0 0;
@@ -474,6 +481,93 @@
 .bench__fill.is-on { transform: scaleX(1); }
 .bench__fill--accent { background: var(--accent); }
 
+/* ---------- per-fault grid (methods x faults), BLASTRADIUS ---------- */
+.heat-wrap { overflow-x: auto; margin-top: 26px; }
+.heat { min-width: 540px; display: grid; gap: 4px; font-family: var(--font-mono); font-size: 11.5px; }
+.heat__row { display: grid; grid-template-columns: 92px repeat(10, 1fr); gap: 4px; align-items: center; }
+.heat__head { color: var(--text-dim); text-align: center; font-size: 10.5px; }
+.heat__name { color: var(--text-body); }
+.heat__cell {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding: 7px 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-body);
+}
+.heat__cell::before {                       /* fill = accent, strength = runs out of 6 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease) calc(var(--i) * 18ms);
+}
+.stage.is-visible .heat__cell::before { opacity: calc(var(--k) / 6 * 0.8); }
+.heat__cell--hi { color: var(--bg); font-weight: 500; }
+
+/* ---------- Quant Competitions scenes (reuse the .sviz frame) ---------- */
+.sviz__canvas--tall { height: 320px; }
+.sviz__legend .reg { color: var(--text); }
+.sviz__line { display: inline-block; width: 18px; height: 0; border-top: 2px solid; margin-right: 7px; vertical-align: middle; }
+.sviz__line--oracle { border-top-style: dashed; border-color: var(--text); }
+.sviz__line--learn { border-color: var(--accent); }
+.sviz__line--fixed { border-color: var(--grey-line); }
+
+.bviz { max-width: 640px; }
+.bviz__boards { display: flex; flex-wrap: wrap; gap: 18px 22px; }
+.bviz__board-wrap { flex: 1 1 240px; max-width: 290px; }
+.bviz__cap { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim); margin: 0 0 8px; letter-spacing: 0.03em; }
+.bviz__board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bviz__sq {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(15px, 3.6vw, 24px);
+  line-height: 1;
+  background: var(--bg);
+}
+.bviz__sq--dark { background: var(--line); }
+.bviz__sq .pc { display: block; }
+.bviz__sq .pc--w { color: var(--text); }
+.bviz__sq .pc--b { color: var(--accent); }
+.bviz__sq .pc--ghost { opacity: 0.35; }
+.bviz__sq .pc--q { font-family: var(--font-mono); font-size: 0.7em; color: var(--accent); }
+.bviz__sq--fog::after {                     /* squares the bot cannot see */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.28) 0 3px, rgba(0, 0, 0, 0) 3px 7px);
+  pointer-events: none;
+}
+.bviz__sq.is-new .pc { animation: bviz-in 0.6s var(--ease) both; }
+@keyframes bviz-in { from { opacity: 0; transform: scale(0.6); } }
+.bviz__window {                             /* the 3x3 sense window */
+  position: absolute;
+  top: 0; left: 0;
+  width: 37.5%; height: 37.5%;
+  border: 2px solid var(--text);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.7s var(--ease), opacity 0.6s var(--ease);
+}
+.bviz__window.is-on { opacity: 1; }
+.bviz__step { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent-dim); letter-spacing: 0.06em; margin: 16px 0 4px; }
+.bviz .sviz__note { min-height: 4.8em; margin-top: 0; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 560px) {
   .bench__row { grid-template-columns: 72px 1fr; }
@@ -483,6 +577,8 @@
 @media (prefers-reduced-motion: reduce) {
   .stage { opacity: 1; transform: none; transition: none; }
   .bench__fill, .sviz__fill { transition: none; }
+  .heat__cell::before, .bviz__window { transition: none; }
+  .bviz__sq.is-new .pc { animation: none; }
   .bench__fill { transform: none; }
   .path::after { height: calc(100% - 12px); }  /* rail simply shown, no scroll animation */
 }
