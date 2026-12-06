@@ -13,3 +13,7 @@
 
 # Local Worker secrets for `wrangler dev` (never commit real values)
 .dev.vars
+
+# Local `wrangler dev` state and cache
+.wrangler/
+node_modules/

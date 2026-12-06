@@ -22,6 +22,9 @@
   --nav-h: 64px;
   --maxw: 1120px;
   --gutter: clamp(20px, 5vw, 64px);
+
+  /* the one easing curve for every transition and animation (JS twin: js/ease.js) */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------- reset ---------- */
@@ -97,7 +100,7 @@ button:focus-visible {
   text-decoration: none;
   border-bottom: 1px solid var(--line);
   padding-bottom: 1px;
-  transition: color 0.18s ease, border-color 0.18s ease;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 .link:hover { color: var(--accent); border-color: var(--accent); }
 
@@ -111,7 +114,7 @@ button:focus-visible {
   z-index: 50;
   background: transparent;
   border-bottom: 1px solid transparent;
-  transition: background 0.25s ease, border-color 0.25s ease;
+  transition: background 0.6s var(--ease), border-color 0.6s var(--ease);
 }
 .nav.is-scrolled {
   background: var(--bg);
@@ -135,7 +138,7 @@ button:focus-visible {
   color: var(--text);
   text-decoration: none;
   opacity: 0;                        /* hidden over the hero */
-  transition: opacity 300ms ease;
+  transition: opacity 0.6s var(--ease);
 }
 .nav.is-scrolled .nav__name { opacity: 1; }   /* fades in past ~70% of hero */
 .nav__links {
@@ -148,7 +151,7 @@ button:focus-visible {
 .nav__links a {
   color: var(--text-dim);
   text-decoration: none;
-  transition: color 0.18s ease;
+  transition: color 0.2s var(--ease);
 }
 .nav__links a:hover { color: var(--accent); }
 .nav__sep { color: var(--line); }
@@ -250,7 +253,7 @@ button:focus-visible {
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
-  transition: border-color 0.18s ease, color 0.18s ease;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 .hero__sub {
@@ -282,13 +285,13 @@ button:focus-visible {
   height: 30px;
   background: var(--text-dim);
   transform-origin: top;
-  animation: scrollpulse 2.4s ease-in-out infinite;
+  animation: scrollpulse 2.4s var(--ease) infinite;
 }
 .hero__scroll-label {
   font-size: 11px;
   letter-spacing: 0.2em;
   color: var(--text-dim);
-  transition: color 0.18s ease;
+  transition: color 0.2s var(--ease);
 }
 .hero__scroll:hover .hero__scroll-label { color: var(--accent); }
 @keyframes scrollpulse {
@@ -332,7 +335,7 @@ button:focus-visible {
 .card__inline-link {
   color: var(--text-dim);
   text-decoration: none;
-  transition: color 0.18s ease;
+  transition: color 0.2s var(--ease);
 }
 .card__inline-link:hover { color: var(--accent); }
 .card__tech {
@@ -486,6 +489,98 @@ button:focus-visible {
 }
 
 /* ============================================================
+   MOTION. Each effect is keyed to a word in <html data-fx>; see js/motion.js.
+   Hidden states apply only under html.anim (set in <head> when motion is allowed).
+   Only transform and opacity animate.
+   ============================================================ */
+
+/* ---- hero: masked line + word reveal, pure CSS so it never waits for a script ---- */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.12em;               /* room for ascenders/descenders inside the clip */
+  margin-block: -0.12em;
+}
+.mask > span { display: inline-block; }
+.anim[data-fx~="hero"] .mask > span {
+  animation: fx-rise 0.85s var(--ease) both;
+  animation-delay: calc(0.05s + var(--i, 0) * 0.04s);
+}
+.anim[data-fx~="hero"] .hero__lead .mask > span { animation-duration: 0.8s; animation-delay: calc(0.2s + var(--i, 0) * 0.04s); }
+.anim[data-fx~="hero"] .hero__attr { animation: fx-fade 0.7s var(--ease) 0.55s both; }
+@keyframes fx-rise { from { transform: translateY(105%); } }
+@keyframes fx-fade { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---- reveal: hidden before GSAP runs, so there is no flash of content ---- */
+.anim[data-fx~="reveal"] :is(.section .eyebrow, .section__title, .card, .row,
+  .about__text > p, .about__photo, .contact__links > a):not(.is-in) { opacity: 0; }
+.contact__links > a { display: inline-block; }   /* transforms need a box */
+
+/* ---- lines: research row hairlines draw in from the left ---- */
+.anim[data-fx~="lines"] .row { position: relative; border-top-color: transparent; }
+.anim[data-fx~="lines"] .row::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: 0; right: 0;
+  height: 1px;
+  background: var(--line);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease) 0.1s;
+}
+.anim[data-fx~="lines"] .row.is-in::before { transform: scaleX(1); }
+
+/* ---- count: the number keeps its final width while it counts ---- */
+[data-count] { display: inline-block; }
+
+/* ---- hover + glow: mouse/trackpad only; phones get the plain card ---- */
+@media (hover: hover) and (pointer: fine) {
+  [data-fx~="hover"] .card,
+  [data-fx~="glow"] .card { position: relative; isolation: isolate; }
+  [data-fx~="hover"] .card {
+    transition: transform 0.6s var(--ease);
+  }
+  .anim[data-fx~="reveal"][data-fx~="hover"] .card:not(.is-done) { transition: none; }   /* GSAP owns it until revealed */
+  [data-fx~="hover"] .card::after {               /* border light: a layer that only fades */
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid rgba(226, 186, 74, 0.32);
+    box-shadow: 0 10px 30px -18px rgba(226, 186, 74, 0.18);
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    pointer-events: none;
+  }
+  [data-fx~="hover"] .card:hover { transform: translateY(-4px); }
+  [data-fx~="hover"] .card:hover::after { opacity: 1; }
+
+  [data-fx~="glow"] .card { overflow: hidden; }
+  [data-fx~="glow"] .card::before {               /* very soft glow that follows the cursor */
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(226, 186, 74, 0.045) 0%, rgba(226, 186, 74, 0) 65%);
+    transform: translate(calc(var(--mx, 50%) - 210px), calc(var(--my, 50%) - 210px));
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    pointer-events: none;
+    z-index: -1;
+  }
+  [data-fx~="glow"] .card:hover::before { opacity: 1; }
+}
+
+/* ---- smooth: Lenis' own required rules (from lenis.css) ---- */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }            /* Lenis scrolls; native smooth would fight it */
+.lenis.lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ============================================================
    REDUCED MOTION
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
@@ -493,4 +588,5 @@ button:focus-visible {
   .hero__scroll { display: none; }
   .nav__name { opacity: 1; transition: none; }   /* wordmark simply always visible */
   * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+  .mask { overflow: visible; }
 }
