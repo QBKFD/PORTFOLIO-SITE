@@ -201,11 +201,29 @@ body { font-size: 18px; }
 
 /* hero name line: on phones the "what I build" part gets its own line, no dangling dot */
 @media (max-width: 640px) {
-  .hero__attr-sep { display: none; }
   .hero__attr-more { display: block; margin-top: 4px; }
+  .hero__attr-more::before { content: none; }
 }
 
 /* front page: no wordmark in the nav, so keep the links on the right */
 .nav__links { margin-left: auto; }
 
 .nowrap { white-space: nowrap; }
+
+/* hero name line: types on letter by letter after the headline (pure CSS, like the
+   headline); data-fx "hero" switches it off with the rest of the hero reveal */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.anim[data-fx~="hero"] .hero__attr { animation: none; }
+.anim[data-fx~="hero"] .hero__type span[style] {
+  animation: fx-type 0.45s var(--ease) backwards;
+  animation-delay: calc(1.05s + var(--c) * 0.042s);
+}
+@keyframes fx-type { from { color: transparent; } }   /* colour, not opacity: no layer per letter */
+/* separator before the second part, drawn by CSS (a lone animated "·" letter was not
+   repainted after its fade in Chrome); phones drop it and start a new line instead */
+.hero__attr-more::before { content: "·\00a0"; }
+.anim[data-fx~="hero"] .hero__attr-more::before { animation: fx-type 0.45s var(--ease) 2.27s backwards; }
+@media (max-width: 640px) { .hero__attr-more::before { content: none; } }
