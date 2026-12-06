@@ -198,3 +198,9 @@ body { font-size: 18px; }
   .card .links { margin-top: 12px; }
   .card .links .link { padding: 6px 13px; }
 }
+
+/* hero name line: on phones the "what I build" part gets its own line, no dangling dot */
+@media (max-width: 640px) {
+  .hero__attr-sep { display: none; }
+  .hero__attr-more { display: block; margin-top: 4px; }
+}
