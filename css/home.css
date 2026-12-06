@@ -54,7 +54,7 @@
   letter-spacing: -0.015em;
   color: #f2f5f8;
 }
-.hero__lead { color: #c5d0db; margin-top: clamp(16px, 2vw, 26px); }
+.hero__lead { color: #c5d0db; margin-top: 0; }   /* first line of the hero now */
 .hero__attr { color: #93a1af; }
 .hero__scroll-line { background: #93a1af; }
 .hero__scroll-label { color: #93a1af; }
@@ -101,8 +101,8 @@
   font-stretch: 125%;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: clamp(1.9rem, 5.2vw, 3.8rem);
-  line-height: 0.98;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  line-height: 1;
   letter-spacing: -0.01em;
   max-width: none;
 }
