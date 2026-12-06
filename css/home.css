@@ -218,12 +218,12 @@ body { font-size: 18px; }
 }
 .anim[data-fx~="hero"] .hero__attr { animation: none; }
 .anim[data-fx~="hero"] .hero__type span[style] {
-  animation: fx-type 0.45s var(--ease) backwards;
-  animation-delay: calc(1.05s + var(--c) * 0.042s);
+  animation: fx-type 0.4s var(--ease) backwards;
+  animation-delay: calc(1.05s + var(--c) * 0.03s);
 }
 @keyframes fx-type { from { color: transparent; } }   /* colour, not opacity: no layer per letter */
 /* separator before the second part, drawn by CSS (a lone animated "·" letter was not
    repainted after its fade in Chrome); phones drop it and start a new line instead */
 .hero__attr-more::before { content: "·\00a0"; }
-.anim[data-fx~="hero"] .hero__attr-more::before { animation: fx-type 0.45s var(--ease) 2.27s backwards; }
+.anim[data-fx~="hero"] .hero__attr-more::before { animation: fx-type 0.4s var(--ease) 1.92s backwards; }
 @media (max-width: 640px) { .hero__attr-more::before { content: none; } }
