@@ -19,27 +19,14 @@
   var css = getComputedStyle(stage);
   function prop(name, fallback) { var v = css.getPropertyValue(name).trim(); return v || fallback; }
   var PAL = {
-    groundA: prop("--hero-ground-a", "#0b0b0d"),   // lower left (behind the text)
-    groundB: prop("--hero-ground-b", "#0b0b0d"),   // upper right
-    haze: prop("--hero-haze", ""),                 // soft glow around the contour void (optional)
+    // "transparent": the canvas only clears each frame and the stage's own CSS
+    // background shows through (composited, no per-frame fill). Any colour: filled.
+    ground: prop("--hero-ground", "#0b0b0d"),
     line: prop("--hero-line", "168,172,182"),      // contour rgb
     band: prop("--hero-band", "226,186,74"),       // migrating accent band rgb
     dust: prop("--hero-dust", "#c7c9d0")
   };
-  var groundFill = PAL.groundA, hazeFill = null;
-  function buildGround() {
-    if (PAL.groundA !== PAL.groundB) {
-      groundFill = g.createLinearGradient(0, H, W, 0);
-      groundFill.addColorStop(0, PAL.groundA);
-      groundFill.addColorStop(1, PAL.groundB);
-    }
-    if (PAL.haze) {
-      var hx = 0.6 * W, hy = 0.42 * H, hr = Math.max(W, H) * 0.55;
-      hazeFill = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
-      hazeFill.addColorStop(0, PAL.haze);
-      hazeFill.addColorStop(1, "rgba(0,0,0,0)");
-    }
-  }
+  var clearGround = PAL.ground === "transparent";
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var noHover = window.matchMedia("(hover: none)").matches;
 
@@ -56,7 +43,6 @@
     cv.style.width = W + "px";
     cv.style.height = H + "px";
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildGround();
   }
   resize();
   window.addEventListener("resize", resize);
@@ -172,9 +158,8 @@
   function draw() {
     var NC = contourCount();
     var SEG = segCount();
-    g.fillStyle = groundFill;
-    g.fillRect(0, 0, W, H);
-    if (hazeFill) { g.fillStyle = hazeFill; g.fillRect(0, 0, W, H); }
+    if (clearGround) g.clearRect(0, 0, W, H);
+    else { g.fillStyle = PAL.ground; g.fillRect(0, 0, W, H); }
 
     var alphaMul = 1 - e * 0.92;            // fade lines as page scrolls
     var strEff = str * (1 - e);             // cursor influence fades with scroll

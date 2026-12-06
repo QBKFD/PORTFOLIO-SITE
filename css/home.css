@@ -35,10 +35,8 @@
   background:
     radial-gradient(ellipse 55% 55% at 60% 42%, rgba(169, 207, 238, 0.22), rgba(169, 207, 238, 0) 100%),
     linear-gradient(to top right, #07090c, #2f4a63);
-  /* palette read by js/hero.js */
-  --hero-ground-a: #07090c;              /* near-black behind the text */
-  --hero-ground-b: #2f4a63;              /* slate blue, upper right */
-  --hero-haze: rgba(169, 207, 238, 0.22); /* baby-blue mist around the contour void */
+  /* palette read by js/hero.js; the ground above shows through the canvas */
+  --hero-ground: transparent;
   --hero-line: 150, 170, 192;            /* blue-grey contours, quieter than the band */
   --hero-band: 168, 214, 250;            /* the migrating band, now baby blue */
   --hero-dust: #d6e6f4;
