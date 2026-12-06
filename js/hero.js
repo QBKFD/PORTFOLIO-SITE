@@ -139,19 +139,28 @@
   function smoothstep(x) { return x * x * (3 - 2 * x); }
   function smooth(vv) { return vv * vv * (3 - 2 * vv); } // prototype's regional-fade easing
 
-  // ---- interaction wiring (skipped for reduced-motion / touch) ----
+  // ---- interaction wiring (skipped for reduced motion) ----
+  // Mouse: the rings follow the cursor. Touch: they follow the finger while it is down
+  // and ease back when it lifts. Touch listeners are passive, so scrolling still works.
+  function aim(clientX, clientY) {
+    var r = stage.getBoundingClientRect();
+    mx = (clientX - r.left) / r.width;
+    my = (clientY - r.top) / r.height;
+    inside = 1;
+  }
   if (!reduceMotion) {
     window.addEventListener("scroll", updateScrollTarget, { passive: true });
     updateScrollTarget();
     if (!noHover) {
-      stage.addEventListener("mousemove", function (ev) {
-        var r = stage.getBoundingClientRect();
-        mx = (ev.clientX - r.left) / r.width;
-        my = (ev.clientY - r.top) / r.height;
-        inside = 1;
-      });
+      stage.addEventListener("mousemove", function (ev) { aim(ev.clientX, ev.clientY); });
       stage.addEventListener("mouseleave", function () { inside = 0; });
     }
+    function onTouch(ev) { var tc = ev.touches[0]; if (tc) aim(tc.clientX, tc.clientY); }
+    function offTouch(ev) { if (!ev.touches.length) inside = 0; }
+    stage.addEventListener("touchstart", onTouch, { passive: true });
+    stage.addEventListener("touchmove", onTouch, { passive: true });
+    stage.addEventListener("touchend", offTouch, { passive: true });
+    stage.addEventListener("touchcancel", offTouch, { passive: true });
   }
 
   // ---- one drawing pass (renders at current t / e) ----

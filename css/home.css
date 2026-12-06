@@ -20,8 +20,8 @@
   --baby: #a9cfee;        /* baby blue: fills, lines, glow; never small text (1.3:1) */
   --baby-wash: rgba(169, 207, 238, 0.35);
 
-  --panel-inset: clamp(8px, 1.1vw, 16px);
-  --panel-radius: clamp(16px, 2vw, 28px);
+  --panel-inset: 0px;     /* full-bleed hero on every screen size (the framed panel was */
+  --panel-radius: 0px;    /* clamp(8px, 1.1vw, 16px) inset with clamp(16px, 2vw, 28px) corners) */
 }
 
 ::selection { background: var(--baby); color: var(--text); }
