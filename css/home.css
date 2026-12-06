@@ -107,9 +107,9 @@ body { font-size: 18px; }
 .eyebrow::before {
   content: "";
   flex: none;
-  width: 9px; height: 9px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
   background: var(--baby);
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
