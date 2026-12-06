@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- data-fx: one word per effect; remove a word to turn it off (list in js/motion.js) -->
+<html lang="en" data-fx="hero reveal lines count hover glow smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +12,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Motion guard: hide-before-reveal states apply only with html.anim, set here when
+       motion is allowed; dropped again if GSAP has not loaded in 3 s. -->
+  <script>
+    (function (d) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      d.classList.add("anim");
+      setTimeout(function () { if (!window.gsap || !window.ScrollTrigger) d.classList.remove("anim"); }, 3000);
+    })(document.documentElement);
+  </script>
 </head>
 <body>
 
@@ -38,8 +49,8 @@
         <canvas class="hero__canvas" id="hero-canvas" aria-hidden="true"></canvas>
         <div class="hero__veil" aria-hidden="true"></div>
         <div class="hero__content">
-          <p class="hero__brand">OPARLI.</p>
-          <p class="hero__lead">A corner for everything I build, test,&nbsp;and&nbsp;break.</p>
+          <p class="hero__brand"><span class="mask"><span>OPARLI.</span></span></p>
+          <p class="hero__lead"><span class="mask"><span style="--i:0">A</span></span> <span class="mask"><span style="--i:1">corner</span></span> <span class="mask"><span style="--i:2">for</span></span> <span class="mask"><span style="--i:3">everything</span></span> <span class="mask"><span style="--i:4">I</span></span> <span class="mask"><span style="--i:5">build,</span></span> <span class="mask"><span style="--i:6">test,</span></span>&nbsp;<span class="mask"><span style="--i:7">and</span></span>&nbsp;<span class="mask"><span style="--i:8">break.</span></span></p>
           <p class="hero__attr mono">Jakub Waszczak · Data Analyst, R&amp;D</p>
         </div>
         <div class="hero__scroll-wrap">
@@ -62,8 +73,8 @@
             <h3 class="card__title">BLASTRADIUS: can an LLM find the root cause of an outage?</h3>
             <p class="card__body">
               A fault-injection benchmark that breaks a live microservice stack on purpose and
-              scores rule-based, statistical and Claude root cause analysis on 92 held-out,
-              preregistered runs. Every method found all 78 faults; they split on false alarms,
+              scores rule-based, statistical and Claude root cause analysis on <span data-count="92">92</span> held-out,
+              preregistered runs. Every method found all <span data-count="78">78</span> faults; they split on false alarms,
               5 of 14 for rules against 0 for a z-score detector.
             </p>
             <p class="card__tech mono">Python · Docker · Toxiproxy · OpenTelemetry · Jaeger · Prometheus · Claude API</p>
@@ -118,7 +129,7 @@
             <p class="row__body">
               A fitness function that ranks alpha signals by whether they actually predict
               returns, scored on a survivorship-free S&amp;P 500 universe. Ranking once per
-              date instead of per factor made the kernel about 1.9× faster.
+              date instead of per factor made the kernel about <span data-count="1.9" data-decimals="1">1.9</span>× faster.
             </p>
             <p class="row__note mono">Polars · NumPy · Vectorized ranking · Planted-signal validation · Thread-pinned benchmarks</p>
             <p class="links">
@@ -185,7 +196,7 @@
           <article class="row">
             <h3 class="row__title">Earnings-call sentiment: where the signal actually lives</h3>
             <p class="row__body">
-              FinBERT sentiment across 18,755 earnings call transcripts, asking which part of
+              FinBERT sentiment across <span data-count="18755">18,755</span> earnings call transcripts, asking which part of
               the call carries the signal. Prepared remarks do; the Q&amp;A skews neutral.
             </p>
             <p class="row__note mono">FinBERT · NLP · TF-IDF · NER · LDA</p>
@@ -241,5 +252,10 @@
 
   <script src="js/hero.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/vendor/gsap.min.js" defer></script>
+  <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="js/vendor/lenis.min.js" defer></script>
+  <script src="js/ease.js" defer></script>
+  <script src="js/motion.js" defer></script>
 </body>
 </html>

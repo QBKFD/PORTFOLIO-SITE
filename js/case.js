@@ -15,9 +15,9 @@
   function activate(el) {
     el.classList.add("is-visible");
     el.querySelectorAll(".bench__fill").forEach(function (f) {
-      var w = f.getAttribute("data-width") || "0";
-      if (reduce) { f.style.width = w; return; }
-      requestAnimationFrame(function () { f.style.width = w; });
+      f.style.width = f.getAttribute("data-width") || "0";
+      if (reduce) return;                       // CSS shows it at full size, no transition
+      requestAnimationFrame(function () { f.classList.add("is-on"); });
     });
     el.querySelectorAll("[data-countup]").forEach(countUp);
   }
@@ -33,17 +33,18 @@
     stages.forEach(activate);
   }
 
-  // ---- count-up numbers (ease-out cubic) ----
+  // ---- count-up numbers (the site curve, js/ease.js) ----
   function countUp(n) {
     var target = parseFloat(n.getAttribute("data-countup"));
     var dec = parseInt(n.getAttribute("data-decimals") || "0", 10);
     if (isNaN(target)) return;
     if (reduce) { n.textContent = target.toFixed(dec); return; }
-    var start = null, dur = 1100;
+    var start = null, dur = 900;
+    var ease = window.OPARLI_EASE || function (p) { return 1 - Math.pow(1 - p, 3); };
     function step(ts) {
       if (start === null) start = ts;
       var p = Math.min(1, (ts - start) / dur);
-      var val = target * (1 - Math.pow(1 - p, 3));
+      var val = target * ease(p);
       n.textContent = val.toFixed(dec);
       if (p < 1) requestAnimationFrame(step);
     }

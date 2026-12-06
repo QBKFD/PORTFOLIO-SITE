@@ -18,7 +18,7 @@
   color: var(--text-dim);
   text-decoration: none;
   margin-bottom: clamp(32px, 5vh, 52px);
-  transition: color 0.18s ease;
+  transition: color 0.2s var(--ease);
 }
 .case__back:hover { color: var(--accent); }
 
@@ -93,7 +93,7 @@
   padding-bottom: clamp(48px, 9vh, 92px);
   opacity: 0;
   transform: translateY(20px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
 }
 .stage:last-child { padding-bottom: 0; }
 .stage.is-visible { opacity: 1; transform: none; }
@@ -107,7 +107,7 @@
   border-radius: 50%;
   border: 1px solid var(--grey-line);
   background: var(--bg);
-  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background 0.6s var(--ease), border-color 0.6s var(--ease), box-shadow 0.6s var(--ease);
 }
 .stage.is-active .stage__node {
   border-color: var(--accent);
@@ -217,7 +217,7 @@
   border-radius: 6px;
   padding: 9px 16px;
   cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 .sviz__toggle:hover { border-color: var(--accent); color: var(--accent); }
 .sviz__toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
@@ -246,7 +246,7 @@
   height: 100%;
   width: 0;
   background: var(--grey-line);
-  transition: width 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s ease;
+  transition: width 0.6s var(--ease), background 0.6s var(--ease);
 }
 .sviz__fill--accent { background: var(--accent); }
 .sviz__note {
@@ -311,7 +311,7 @@
   border-radius: 6px;
   padding: 8px 14px;
   cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 .rviz__btn:hover { border-color: var(--accent); color: var(--accent); }
 .rviz__note { font-size: 0.95rem; color: var(--text-dim); margin: 14px 0 0; max-width: 62ch; }
@@ -353,7 +353,7 @@
   padding: 9px 11px;
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
 }
 .tcard.is-on { opacity: 1; transform: none; }
 .tcard--meta { border-color: rgba(226, 186, 74, 0.35); background: rgba(226, 186, 74, 0.04); }
@@ -374,7 +374,7 @@
 .tviz__seg button {
   background: transparent; border: 0; color: var(--text-dim);
   font-family: var(--font-mono); font-size: 12px; padding: 7px 13px; cursor: pointer;
-  transition: color 0.18s ease, background 0.18s ease;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
 }
 .tviz__seg button.is-active { color: var(--accent); background: rgba(226, 186, 74, 0.08); }
 .tviz__note { font-size: 0.95rem; color: var(--text-dim); margin: 12px 0 0; max-width: 62ch; }
@@ -421,7 +421,7 @@
   border-radius: 6px;
   padding: 8px 16px;
   cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 .pviz__btn:hover { border-color: var(--accent); color: var(--accent); }
 .pviz__note { font-size: 0.95rem; color: var(--text-dim); margin: 14px 0 0; max-width: 62ch; }
@@ -465,10 +465,13 @@
 .bench__fill {
   display: block;
   height: 100%;
-  width: 0;
+  width: 0;                          /* set from data-width by case.js */
   background: var(--grey-line);
-  transition: width 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: scaleX(0);               /* grows by transform, not width: no layout per frame */
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease);
 }
+.bench__fill.is-on { transform: scaleX(1); }
 .bench__fill--accent { background: var(--accent); }
 
 /* ---------- responsive ---------- */
@@ -480,6 +483,7 @@
 @media (prefers-reduced-motion: reduce) {
   .stage { opacity: 1; transform: none; transition: none; }
   .bench__fill, .sviz__fill { transition: none; }
+  .bench__fill { transform: none; }
   .path::after { height: calc(100% - 12px); }  /* rail simply shown, no scroll animation */
 }
 

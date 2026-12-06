@@ -6,3 +6,5 @@ README.md
 worker.js
 .dev.vars
 .dev.vars.example
+.wrangler
+node_modules
