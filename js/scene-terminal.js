@@ -17,7 +17,8 @@
   var replayBtn = document.getElementById("tviz-replay");
   var segBtns = root.querySelectorAll(".tviz__seg button");
 
-  var ACCENT = "226,186,74", SELL = "150,175,203", GREY = "139,140,147", LINE = "168,172,182";
+  var RGB = window.OPARLI_RGB || function (n, f) { return f; };
+  var ACCENT = RGB("--accent", "226,186,74"), SELL = RGB("--sell", "150,175,203"), GREY = RGB("--text-dim", "139,140,147"), LINE = RGB("--grey-line", "168,172,182"), TEXT = RGB("--text", "240,240,242"), PANEL = RGB("--bg-raise", "19,19,22");
 
   // ---- scenarios (content for the cards) ----
   var SCEN = {
@@ -140,7 +141,7 @@
     g.beginPath(); g.moveTo(x, cy(k.h)); g.lineTo(x, cy(k.l)); g.stroke();
     var yO = cy(k.o), yC = cy(k.c), top = Math.min(yO, yC), hgt = Math.max(1.5, Math.abs(yO - yC));
     if (up) { g.fillStyle = "rgba(" + col + ",0.85)"; g.fillRect(x - w / 2, top, w, hgt); }
-    else { g.fillStyle = "rgba(19,19,22,1)"; g.fillRect(x - w / 2, top, w, hgt); g.strokeRect(x - w / 2, top, w, hgt); }
+    else { g.fillStyle = "rgb(" + PANEL + ")"; g.fillRect(x - w / 2, top, w, hgt); g.strokeRect(x - w / 2, top, w, hgt); }
     g.globalAlpha = 1;
   }
 

@@ -167,8 +167,9 @@ body { font-size: 18px; }
 
 /* ---------- about + contact ---------- */
 .about__photo { border-color: var(--line); box-shadow: 0 0 0 6px var(--bg-raise), 0 0 0 7px var(--line); }
-.contact__links { gap: 12px 32px; font-size: clamp(1.1rem, 2.2vw, 1.45rem); }
-.contact__links .link { border-bottom-color: var(--grey-line); }
+.contact__links { gap: 10px 32px; font-size: 1em; line-height: 1.7; }   /* same size as the About text */
+.contact__links .link { color: var(--text-body); border-bottom-color: var(--grey-line); }
+.contact__links .link:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
 @media (max-width: 560px) {
   .hero__brand { font-size: clamp(2.9rem, 15vw, 4rem); }

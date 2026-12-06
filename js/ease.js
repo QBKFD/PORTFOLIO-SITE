@@ -25,4 +25,17 @@
   }
 
   window.OPARLI_EASE = bezier(0.22, 1, 0.36, 1);
+
+  // OPARLI_RGB("--accent", "226,186,74") -> "r,g,b" from a CSS custom property, so canvas
+  // scenes follow the theme. Accepts #rgb, #rrggbb and rgb()/rgba(); falls back otherwise.
+  window.OPARLI_RGB = function (name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
+    if (m) {
+      var h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+      return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(",");
+    }
+    m = /rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(v);
+    return m ? m[1] + "," + m[2] + "," + m[3] : fallback;
+  };
 })();

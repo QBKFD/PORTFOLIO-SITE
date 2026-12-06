@@ -13,6 +13,8 @@
   var g = cv.getContext("2d");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  var RGB = window.OPARLI_RGB || function (n, f) { return f; };
+  var ACCENT = RGB("--accent", "226,186,74"), LINE = RGB("--grey-line", "168,172,182");
   var KEEP = 503, LEFT = 342;          // survivors (inner) and companies that left (outer)
   var kEl = document.getElementById("sviz-k");
   var lEl = document.getElementById("sviz-l");
@@ -69,13 +71,13 @@
     var fin = smoothstep(introP);
     // survivors: fly in from scattered start
     g.globalAlpha = 0.92 * fin;
-    g.fillStyle = "rgba(226,186,74,1)";
+    g.fillStyle = "rgb(" + ACCENT + ")";
     drawGroup(0, function (d) { return [d.sx + (d.tx - d.sx) * fin, d.sy + (d.ty - d.sy) * fin]; });
     // failures: bloom outward from the centre as the ring appears
     var ap = smoothstep(appearP);
     if (ap > 0.003) {
       g.globalAlpha = 0.5 * ap;
-      g.fillStyle = "rgba(168,172,182,1)";
+      g.fillStyle = "rgb(" + LINE + ")";
       drawGroup(1, function (d) { return [d.cx + (d.tx - d.cx) * ap, d.cy + (d.ty - d.cy) * ap]; });
     }
     g.globalAlpha = 1;

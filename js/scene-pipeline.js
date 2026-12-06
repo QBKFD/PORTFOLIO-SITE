@@ -17,7 +17,8 @@
   var monthBtn = document.getElementById("pviz-month");
   var noteEl = document.getElementById("pviz-note");
 
-  var ACCENT = "226,186,74", SELL = "150,175,203", GREY = "139,140,147", LINE = "168,172,182";
+  var RGB = window.OPARLI_RGB || function (n, f) { return f; };
+  var ACCENT = RGB("--accent", "226,186,74"), SELL = RGB("--sell", "150,175,203"), GREY = RGB("--text-dim", "139,140,147"), LINE = RGB("--grey-line", "168,172,182"), TEXT = RGB("--text", "240,240,242"), PANEL = RGB("--bg-raise", "19,19,22");
   function voteColor(v) { return v > 0 ? ACCENT : v < 0 ? SELL : GREY; }
 
   var analysts = [
@@ -186,7 +187,7 @@
     for (var k in nodes) drawNode(k);
     // labels
     g.font = "10px 'IBM Plex Mono', ui-monospace, monospace"; g.textAlign = "center"; g.textBaseline = "top";
-    for (var j in nodes) { g.fillStyle = "rgba(240,240,242,0.6)"; g.fillText(nodes[j].label, nodes[j].x, nodes[j].y + nodes[j].rr + 6); }
+    for (var j in nodes) { g.fillStyle = "rgba(" + TEXT + ",0.7)"; g.fillText(nodes[j].label, nodes[j].x, nodes[j].y + nodes[j].rr + 6); }
   }
   function drawNode(k) {
     var n = nodes[k];
@@ -198,7 +199,7 @@
       grd.addColorStop(0, "rgba(" + col + "," + (0.35 * n.flash) + ")"); grd.addColorStop(1, "rgba(" + col + ",0)");
       g.fillStyle = grd; g.beginPath(); g.arc(n.x, n.y, n.rr * 2.4, 0, 6.2832); g.fill(); g.restore();
     }
-    g.fillStyle = "rgba(19,19,22,1)"; g.lineWidth = 1.4; g.strokeStyle = "rgba(" + col + ",0.9)";
+    g.fillStyle = "rgb(" + PANEL + ")"; g.lineWidth = 1.4; g.strokeStyle = "rgba(" + col + ",0.9)";
     if (n.sq) { roundRect(n.x - n.rr, n.y - n.rr, n.rr * 2, n.rr * 2, 4); g.fill(); g.stroke(); }
     else { g.beginPath(); g.arc(n.x, n.y, n.rr, 0, 6.2832); g.fill(); g.stroke(); }
     if (an) glyph(n, an.vote, col);
