@@ -204,3 +204,8 @@ body { font-size: 18px; }
   .hero__attr-sep { display: none; }
   .hero__attr-more { display: block; margin-top: 4px; }
 }
+
+/* front page: no wordmark in the nav, so keep the links on the right */
+.nav__links { margin-left: auto; }
+
+.nowrap { white-space: nowrap; }
