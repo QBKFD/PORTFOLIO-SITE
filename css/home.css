@@ -1,0 +1,161 @@
+/* ============================================================
+   home.css: front-page theme, "light page, dark hero panel".
+   Loaded only by index.html, after style.css: it re-points the design tokens and
+   restyles front-page components. The case pages do not load it and keep the dark
+   theme until they are restyled. Motion (style.css "MOTION", js/motion.js) is
+   unchanged; only its colours are overridden here.
+   ============================================================ */
+
+:root {
+  --bg: #e6e8eb;          /* cool light grey page */
+  --bg-raise: #f5f6f8;    /* cards */
+  --line: #cdd2d9;        /* hairlines */
+  --text: #0d0f13;        /* headings, 15.6:1 on page */
+  --text-body: #3a3f47;   /* body, 8.6:1 */
+  --text-dim: #5c636d;    /* secondary, 4.9:1 */
+  --grey-line: #9aa3ae;
+
+  --accent: #2a5f8f;      /* ink blue: the text-safe accent, 5.5:1 on page */
+  --accent-dim: #2a5f8f;
+  --baby: #a9cfee;        /* baby blue: fills, lines, glow; never small text (1.3:1) */
+  --baby-wash: rgba(169, 207, 238, 0.35);
+
+  --panel-inset: clamp(8px, 1.1vw, 16px);
+  --panel-radius: clamp(16px, 2vw, 28px);
+}
+
+::selection { background: var(--baby); color: var(--text); }
+
+/* ---------- hero: the contour animation in an inset, rounded dark panel ---------- */
+.hero { padding: var(--panel-inset); }
+.hero__stage {
+  inset: var(--panel-inset);
+  border-radius: var(--panel-radius);
+  /* the same ground in CSS: dark from first paint, and without JS or canvas */
+  background:
+    radial-gradient(ellipse 55% 55% at 60% 42%, rgba(169, 207, 238, 0.22), rgba(169, 207, 238, 0) 100%),
+    linear-gradient(to top right, #07090c, #2f4a63);
+  /* palette read by js/hero.js */
+  --hero-ground-a: #07090c;              /* near-black behind the text */
+  --hero-ground-b: #2f4a63;              /* slate blue, upper right */
+  --hero-haze: rgba(169, 207, 238, 0.22); /* baby-blue mist around the contour void */
+  --hero-line: 150, 170, 192;            /* blue-grey contours, quieter than the band */
+  --hero-band: 168, 214, 250;            /* the migrating band, now baby blue */
+  --hero-dust: #d6e6f4;
+}
+.hero__veil {
+  background: radial-gradient(ellipse 36% 30% at 26% 52%,
+    rgba(7, 9, 12, 0.45) 0%, rgba(7, 9, 12, 0.18) 50%, rgba(7, 9, 12, 0) 80%);
+}
+.hero__brand {
+  font-stretch: 125%;                    /* Archivo's wide cut */
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(3.2rem, 11vw, 8.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  color: #f2f5f8;
+}
+.hero__lead { color: #c5d0db; margin-top: clamp(16px, 2vw, 26px); }
+.hero__attr { color: #93a1af; }
+.hero__scroll-line { background: #93a1af; }
+.hero__scroll-label { color: #93a1af; }
+.hero__scroll:hover .hero__scroll-label { color: var(--baby); }
+
+/* ---------- nav: light text over the panel, a light bar once scrolled ---------- */
+.nav__name { color: #f2f5f8; }
+.nav__links a { color: #dde5ec; }   /* >= 4.6:1 on the lightest part of the panel */
+.nav__links a:hover { color: var(--baby); }
+.nav__sep { color: rgba(255, 255, 255, 0.22); }
+.nav { transition: background 0.6s var(--ease), border-color 0.6s var(--ease); }
+.nav.is-scrolled { background: var(--bg); border-bottom-color: var(--line); }
+.nav.is-scrolled .nav__name { color: var(--text); }
+.nav.is-scrolled .nav__links a { color: var(--text-dim); }
+.nav.is-scrolled .nav__links a:hover { color: var(--accent); }
+.nav.is-scrolled .nav__sep { color: var(--line); }
+.nav__name, .nav__links a { transition: color 0.2s var(--ease), opacity 0.6s var(--ease); }
+
+/* ---------- sections: label with a baby-blue marker and a rule to the edge ---------- */
+.section { border-top: 0; }
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--text);
+  margin-bottom: clamp(24px, 3.5vw, 40px);
+}
+.eyebrow--accent { color: var(--text); }
+.eyebrow::before {
+  content: "";
+  flex: none;
+  width: 9px; height: 9px;
+  background: var(--baby);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.section__title {
+  font-family: var(--font-brand);
+  font-stretch: 125%;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(1.9rem, 5.2vw, 3.8rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  max-width: none;
+}
+
+/* ---------- project cards ---------- */
+.cards { gap: clamp(14px, 1.6vw, 20px); }
+.card {
+  background: var(--bg-raise);
+  border-color: var(--line);
+  border-radius: 18px;
+  padding: clamp(22px, 3.2vw, 38px);
+  box-shadow: 0 1px 0 rgba(13, 15, 19, 0.04);
+}
+.card__title { font-size: clamp(1.2rem, 2.3vw, 1.55rem); }
+
+/* links as pills: clear, tappable calls to action */
+.links { gap: 10px; margin-top: 20px; }
+.links .link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14.5px;
+  line-height: 1.2;
+  background: transparent;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.links .link:hover { color: var(--text); border-color: var(--text); background: var(--baby-wash); }
+.card .links .link { background: var(--bg); }
+.card .links .link:hover { background: var(--baby-wash); }
+
+/* hover + glow (motion effects): recoloured from yellow to blue */
+@media (hover: hover) and (pointer: fine) {
+  [data-fx~="hover"] .card::after {
+    border-color: rgba(42, 95, 143, 0.38);
+    box-shadow: 0 22px 44px -28px rgba(34, 54, 74, 0.45);
+  }
+  [data-fx~="glow"] .card::before {
+    background: radial-gradient(circle, rgba(169, 207, 238, 0.30) 0%, rgba(169, 207, 238, 0) 65%);
+  }
+}
+
+/* ---------- research rows ---------- */
+.row__title { font-size: clamp(1.2rem, 2.3vw, 1.55rem); }
+
+/* ---------- about + contact ---------- */
+.about__photo { border-color: var(--line); box-shadow: 0 0 0 6px var(--bg-raise), 0 0 0 7px var(--line); }
+.contact__links { gap: 12px 32px; font-size: clamp(1.1rem, 2.2vw, 1.45rem); }
+.contact__links .link { border-bottom-color: var(--grey-line); }
+
+@media (max-width: 560px) {
+  .hero__brand { font-size: clamp(2.9rem, 15vw, 4rem); }
+}

@@ -12,6 +12,34 @@
   if (!stage || !cv) return;
 
   var g = cv.getContext("2d");
+
+  // ---- palette: read once from CSS custom properties on the stage, so a page can
+  //      re-colour the hero without touching this file. Fallbacks = the original
+  //      dark/yellow look (a page that sets nothing renders exactly as before). ----
+  var css = getComputedStyle(stage);
+  function prop(name, fallback) { var v = css.getPropertyValue(name).trim(); return v || fallback; }
+  var PAL = {
+    groundA: prop("--hero-ground-a", "#0b0b0d"),   // lower left (behind the text)
+    groundB: prop("--hero-ground-b", "#0b0b0d"),   // upper right
+    haze: prop("--hero-haze", ""),                 // soft glow around the contour void (optional)
+    line: prop("--hero-line", "168,172,182"),      // contour rgb
+    band: prop("--hero-band", "226,186,74"),       // migrating accent band rgb
+    dust: prop("--hero-dust", "#c7c9d0")
+  };
+  var groundFill = PAL.groundA, hazeFill = null;
+  function buildGround() {
+    if (PAL.groundA !== PAL.groundB) {
+      groundFill = g.createLinearGradient(0, H, W, 0);
+      groundFill.addColorStop(0, PAL.groundA);
+      groundFill.addColorStop(1, PAL.groundB);
+    }
+    if (PAL.haze) {
+      var hx = 0.6 * W, hy = 0.42 * H, hr = Math.max(W, H) * 0.55;
+      hazeFill = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
+      hazeFill.addColorStop(0, PAL.haze);
+      hazeFill.addColorStop(1, "rgba(0,0,0,0)");
+    }
+  }
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var noHover = window.matchMedia("(hover: none)").matches;
 
@@ -28,6 +56,7 @@
     cv.style.width = W + "px";
     cv.style.height = H + "px";
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildGround();
   }
   resize();
   window.addEventListener("resize", resize);
@@ -66,7 +95,7 @@
     if (blur > 0) c2.filter = "blur(" + blur + "px)"; // applied once, at build time
     c2.beginPath();
     c2.arc(d / 2, d / 2, radius, 0, 6.2832);
-    c2.fillStyle = "#c7c9d0";
+    c2.fillStyle = PAL.dust;
     c2.fill();
     return { canvas: c, half: d / 2 };
   }
@@ -143,8 +172,9 @@
   function draw() {
     var NC = contourCount();
     var SEG = segCount();
-    g.fillStyle = "#0b0b0d";
+    g.fillStyle = groundFill;
     g.fillRect(0, 0, W, H);
+    if (hazeFill) { g.fillStyle = hazeFill; g.fillRect(0, 0, W, H); }
 
     var alphaMul = 1 - e * 0.92;            // fade lines as page scrolls
     var strEff = str * (1 - e);             // cursor influence fades with scroll
@@ -180,15 +210,16 @@
       }
       if (strokeA <= 0.001 && bright <= 0.001) continue;
       if (bright > 0.001) {
-        var cr = Math.round(168 + (255 - 168) * bright);
-        var cg = Math.round(172 + (255 - 172) * bright);
-        var cb = Math.round(182 + (255 - 182) * bright);
+        var lc = PAL.line.split(",");
+        var cr = Math.round(+lc[0] + (255 - lc[0]) * bright);
+        var cg = Math.round(+lc[1] + (255 - lc[1]) * bright);
+        var cb = Math.round(+lc[2] + (255 - lc[2]) * bright);
         g.strokeStyle = "rgba(" + cr + "," + cg + "," + cb + "," + strokeA + ")";
         g.lineWidth = 0.6 + bright * 0.9;
       } else {
         g.strokeStyle = yel
-          ? "rgba(226,186,74," + strokeA + ")"
-          : "rgba(168,172,182," + strokeA + ")";
+          ? "rgba(" + PAL.band + "," + strokeA + ")"
+          : "rgba(" + PAL.line + "," + strokeA + ")";
         g.lineWidth = yel ? 0.85 : 0.6;
       }
       var capX = 0, capY = 0, capBest = 99, capOn = (rareOn && i === rareIndex && rarePointA >= 0);
