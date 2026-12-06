@@ -186,3 +186,14 @@ body { font-size: 18px; }
           mask: var(--gh-mark) center / contain no-repeat;
 }
 .contact__links .link[href^="https://github.com"], .links .link[href^="https://github.com"] { display: inline-flex; align-items: center; }
+
+/* ---------- project cards on desktop: shorter (less padding, wider text, tighter gaps) ---------- */
+@media (min-width: 900px) {
+  .card { padding: 24px 32px 26px; }
+  .card__title { margin-bottom: 8px; }
+  .card__body { max-width: 86ch; margin-bottom: 14px; line-height: 1.6; }
+  .card__tech { margin-bottom: 12px; }
+  .card__status { margin-bottom: 8px; }
+  .card .links { margin-top: 12px; }
+  .card .links .link { padding: 6px 13px; }
+}
