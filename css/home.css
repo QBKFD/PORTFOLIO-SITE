@@ -202,7 +202,6 @@ body { font-size: 18px; }
 /* hero name line: on phones the "what I build" part gets its own line, no dangling dot */
 @media (max-width: 640px) {
   .hero__attr-more { display: block; margin-top: 4px; }
-  .hero__attr-more::before { content: none; }
 }
 
 /* front page: no wordmark in the nav, so keep the links on the right */
@@ -222,8 +221,6 @@ body { font-size: 18px; }
   animation-delay: calc(1.05s + var(--c) * 0.03s);
 }
 @keyframes fx-type { from { color: transparent; } }   /* colour, not opacity: no layer per letter */
-/* separator before the second part, drawn by CSS (a lone animated "·" letter was not
+/* separator: rides inside the "D" letter so it fades with it (a lone animated "·" was not
    repainted after its fade in Chrome); phones drop it and start a new line instead */
-.hero__attr-more::before { content: "·\00a0"; }
-.anim[data-fx~="hero"] .hero__attr-more::before { animation: fx-type 0.4s var(--ease) 1.92s backwards; }
-@media (max-width: 640px) { .hero__attr-more::before { content: none; } }
+@media (max-width: 640px) { .hero__attr-sep { display: none; } }
