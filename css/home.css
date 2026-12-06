@@ -26,6 +26,17 @@
 
 ::selection { background: var(--baby); color: var(--text); }
 
+/* ---------- type scale: one step larger than the case pages ---------- */
+body { font-size: 18px; }
+.card__tech, .row__note, .row__sub, .status { font-size: 13.5px; }
+.nav__links { font-size: 14px; }
+.links .link { font-size: 15.5px; }
+.about__note { font-size: 1rem; }
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .nav__links { font-size: 13px; }
+}
+
 /* ---------- hero: the contour animation in an inset, rounded dark panel ---------- */
 .hero { padding: var(--panel-inset); }
 .hero__stage {
@@ -54,8 +65,14 @@
   letter-spacing: -0.015em;
   color: #f2f5f8;
 }
-.hero__lead { color: #c5d0db; margin-top: 0; }   /* first line of the hero now */
-.hero__attr { color: #93a1af; }
+.hero__lead {                          /* the hero headline now */
+  color: #dfe6ed;
+  margin-top: 0;
+  font-size: clamp(1.75rem, 4.2vw, 3rem);
+  line-height: 1.14;
+  max-width: 24ch;
+}
+.hero__attr { color: #a3b0bd; font-size: clamp(13.5px, 1.2vw, 15.5px); margin-top: clamp(18px, 2vw, 26px); }
 .hero__scroll-line { background: #93a1af; }
 .hero__scroll-label { color: #93a1af; }
 .hero__scroll:hover .hero__scroll-label { color: var(--baby); }
@@ -80,7 +97,7 @@
   align-items: center;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.2em;
   color: var(--text);
@@ -116,7 +133,7 @@
   padding: clamp(22px, 3.2vw, 38px);
   box-shadow: 0 1px 0 rgba(13, 15, 19, 0.04);
 }
-.card__title { font-size: clamp(1.2rem, 2.3vw, 1.55rem); }
+.card__title { font-size: clamp(1.3rem, 2.5vw, 1.75rem); }
 
 /* links as pills: clear, tappable calls to action */
 .links { gap: 10px; margin-top: 20px; }
@@ -126,7 +143,6 @@
   padding: 8px 15px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 14.5px;
   line-height: 1.2;
   background: transparent;
   transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
@@ -147,7 +163,7 @@
 }
 
 /* ---------- research rows ---------- */
-.row__title { font-size: clamp(1.2rem, 2.3vw, 1.55rem); }
+.row__title { font-size: clamp(1.3rem, 2.5vw, 1.75rem); }
 
 /* ---------- about + contact ---------- */
 .about__photo { border-color: var(--line); box-shadow: 0 0 0 6px var(--bg-raise), 0 0 0 7px var(--line); }
