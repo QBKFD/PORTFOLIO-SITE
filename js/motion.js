@@ -70,7 +70,9 @@
 
   // ---- reveals: one batch per group so siblings stagger as they arrive ----
   var DIST = small ? 16 : 24;
-  var START = "top 88%";
+  // clamp(): elements near the page bottom (contact) could otherwise have a start point
+  // past the end of the scroll, and would never reveal
+  var START = "clamp(top 88%)";
 
   function reveal(selector, stagger) {
     var els = gsap.utils.toArray(selector);
@@ -118,7 +120,7 @@
       el.textContent = fmt(0);
       var state = { v: 0 };
       ST.create({
-        trigger: el, start: "top 85%", once: true,
+        trigger: el, start: "clamp(top 85%)", once: true,
         onEnter: function () {
           gsap.to(state, {
             v: target, duration: 0.9, delay: 0.15,
