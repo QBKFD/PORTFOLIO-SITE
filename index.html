@@ -72,12 +72,13 @@
           <article class="card">
             <h3 class="card__title">BLASTRADIUS: can an LLM find the root cause of an outage?</h3>
             <p class="card__body">
-              A fault-injection benchmark that breaks a live microservice stack on purpose and
-              scores rule-based, statistical and Claude root cause analysis on <span data-count="92">92</span> held-out,
-              preregistered runs. Every method found all <span data-count="78">78</span> faults; they split on false alarms,
-              5 of 14 for rules against 0 for a z-score detector.
+              A fault-injection benchmark that breaks a live ten-container AI service on purpose,
+              where symptoms surface away from their cause, and scores rule-based, statistical and
+              Claude root cause analysis on <span data-count="84">84</span> held-out, preregistered runs. Claude Opus named
+              the faulty component in <span data-count="92">92</span>% of faults against <span data-count="63">63</span>% for rules, but raised false
+              alarms on 8 of 24 healthy controls, where rules raised none.
             </p>
-            <p class="card__tech mono">Python · Docker · Toxiproxy · OpenTelemetry · Jaeger · Prometheus · Claude API</p>
+            <p class="card__tech mono">Python · Docker · Toxiproxy · OpenTelemetry · Jaeger · Prometheus · Redis · Claude API</p>
             <p class="links">
               <a class="link" href="https://github.com/QBKFD/BLASTRADIUS" target="_blank" rel="noopener">GitHub ↗</a>
               <a class="link" href="projects/blastradius/index.html">Explore the benchmark →</a>
@@ -100,15 +101,21 @@
           </article>
 
           <article class="card">
-            <h3 class="card__title">Quant hackathon: a bot-only competition platform</h3>
+            <h3 class="card__title">Quant Competitions: a bot-only competition platform</h3>
             <p class="card__body">
-              The platform behind a quant hackathon: teams submit bots for Kelly Survival and
-              Reconnaissance Blind Chess, and every match runs sandboxed, seeded and replayable.
-              Both game engines, the participant kits, the replay viewer and red-teamed house
-              bots are done; the leaderboard is next.
+              The platform behind <a class="card__inline-link" href="https://quantcompetitions.com" target="_blank" rel="noopener">quantcompetitions.com</a>: teams submit bots for Kelly Survival, a
+              betting game on a hidden, drifting coin, and Reconnaissance Blind Chess, chess where
+              you cannot see your opponent. Every match runs sandboxed, seeded and replayable, scored
+              against an oracle or a ladder of house bots, and 69 hostile chaos bots check that no
+              submission can crash a match or the host.
             </p>
-            <p class="card__tech mono">Python · Docker · reconchess · Stockfish · pytest · hypothesis</p>
-            <p class="status mono"><span class="dot" aria-hidden="true">●</span>Repository private, for obvious reasons: it holds the house bots and the scoring.</p>
+            <p class="card__tech mono">Python · Docker · NumPy · SciPy · reconchess · Stockfish 19 · FastAPI · pytest · Hypothesis</p>
+            <p class="status mono"><span class="dot" aria-hidden="true">●</span>Showcase repositories public; the source stays private while the competition is live.</p>
+            <p class="links">
+              <a class="link" href="https://github.com/QBKFD/QUANTCOMP_KELLY" target="_blank" rel="noopener">Kelly Survival ↗</a>
+              <a class="link" href="https://github.com/QBKFD/QUANTCOMP_CHESS" target="_blank" rel="noopener">Blind Chess ↗</a>
+              <a class="link" href="projects/quant-competitions/index.html">See how the games work →</a>
+            </p>
           </article>
 
         </div>
