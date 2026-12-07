@@ -106,3 +106,6 @@ body { font-size: 17px; }
   .case__head .eyebrow::before { margin-top: 0.42em; }
   .case__head .eyebrow::after { display: none; }
 }
+
+/* no wordmark in the header: keep the links on the right */
+.nav__links { margin-left: auto; }
