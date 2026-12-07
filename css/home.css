@@ -230,3 +230,5 @@ body { font-size: 18px; }
 @media (min-width: 900px) {
   main > .section, .footer, .nav, .hero__content, .hero__scroll-wrap { zoom: 0.8; }
 }
+
+.hero__scroll-label { text-transform: uppercase; }
