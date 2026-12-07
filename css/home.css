@@ -232,3 +232,16 @@ body { font-size: 18px; }
 }
 
 .hero__scroll-label { text-transform: uppercase; }
+
+/* no white flash on phones: the page is light again once this file loads, and a dark
+   strip above the hero fills the pull-down bounce at the top (it used to show the light
+   page above the dark hero) */
+html { color-scheme: light; }
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 100%;
+  height: 100vh;
+  background: #1a2633;
+  pointer-events: none;
+}
