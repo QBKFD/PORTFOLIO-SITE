@@ -224,3 +224,9 @@ body { font-size: 18px; }
 /* separator: rides inside the "D" letter so it fades with it (a lone animated "·" was not
    repainted after its fade in Chrome); phones drop it and start a new line instead */
 @media (max-width: 640px) { .hero__attr-sep { display: none; } }
+
+/* desktop: the sections below the hero at 80% scale (what the page looks like at 80%
+   browser zoom); the hero and phones are unchanged */
+@media (min-width: 900px) {
+  main > .section, .footer, .nav, .hero__content, .hero__scroll-wrap { zoom: 0.8; }
+}
