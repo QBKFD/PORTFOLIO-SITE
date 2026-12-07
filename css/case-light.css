@@ -1,0 +1,108 @@
+/* ============================================================
+   case-light.css: the light theme for the case pages, matching the front page
+   (css/home.css). Loaded after style.css and case.css: it re-points the design tokens
+   and fixes the few colours case.css writes out. The canvas scenes read their colours
+   from these tokens (js/ease.js OPARLI_RGB), so they follow too.
+   ============================================================ */
+
+:root {
+  --bg: #e6e8eb;
+  --bg-raise: #f5f6f8;
+  --line: #cdd2d9;
+  --text: #0d0f13;
+  --text-body: #3a3f47;
+  --text-dim: #5c636d;
+  --grey-line: #9aa3ae;
+
+  --accent: #2a5f8f;      /* ink blue: buy / positive / highlight */
+  --accent-dim: #2a5f8f;
+  --sell: #b4533a;        /* muted rust: sell / negative, only in the trading scenes */
+  --baby: #a9cfee;
+  --baby-wash: rgba(169, 207, 238, 0.35);
+}
+
+::selection { background: var(--baby); color: var(--text); }
+body { font-size: 17px; }
+
+/* ---------- nav: the light bar the front page shows once scrolled ---------- */
+.nav, .nav.is-scrolled { background: var(--bg); border-bottom-color: var(--line); }
+.nav__name { color: var(--text); }
+.nav__links a { color: var(--text-dim); transition: color 0.2s var(--ease); }
+.nav__links a:hover { color: var(--accent); }
+.nav__sep { color: var(--line); }
+
+/* ---------- head: the front page's section label and wide title ---------- */
+.case__back:hover { color: var(--accent); }
+.case__head .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.case__head .eyebrow::before {
+  content: "";
+  flex: none;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--baby);
+}
+.case__head .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.case__title {
+  font-family: var(--font-brand);
+  font-stretch: 125%;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(1.8rem, 4.6vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  margin-top: 18px;
+}
+.case__soon { color: var(--accent); }
+
+/* ---------- path: ink-blue progress rail, baby-blue active node ---------- */
+.stage.is-active .stage__node {
+  border-color: var(--accent);
+  background: var(--baby);
+  box-shadow: 0 0 0 4px var(--baby-wash);
+}
+
+/* ---------- panels: rounded like the front-page cards ---------- */
+.sviz, .rviz, .dviz, .tviz, .pviz, .bviz, .fig, .heat-wrap {
+  border-radius: 14px;
+}
+.fig { box-shadow: 0 1px 0 rgba(13, 15, 19, 0.04); }
+
+/* ---------- colours case.css writes out ---------- */
+.tcard--meta { border-color: rgba(42, 95, 143, 0.35); background: var(--baby-wash); }
+.tcard__badge--buy { color: var(--accent); border-color: rgba(42, 95, 143, 0.5); }
+.tcard__badge--sell { color: var(--sell); border-color: rgba(180, 83, 58, 0.5); }
+.tviz__seg button.is-active { color: var(--accent); background: var(--baby-wash); }
+.sviz__toggle[aria-pressed="true"], .pviz__btn:hover, .rviz__btn:hover, .sviz__toggle:hover {
+  background: var(--baby-wash);
+}
+
+/* blind chess: light board, ink-blue black pieces, soft fog */
+.bviz__sq { background: var(--bg-raise); }
+.bviz__sq--dark { background: #d5dbe2; }
+.bviz__sq--fog::after {
+  background: repeating-linear-gradient(135deg, rgba(13, 15, 19, 0.12) 0 3px, rgba(13, 15, 19, 0) 3px 7px);
+}
+.bviz__window { background: rgba(169, 207, 238, 0.28); border-color: var(--accent); }
+
+/* per-fault grid: baby-blue to ink-blue fill reads on the light page */
+.heat__cell::before { background: var(--accent); }
+.bviz__sq .pc--w { color: #fff; -webkit-text-stroke: 1.2px var(--text); paint-order: stroke fill; }
+.bviz__sq .pc--b { color: var(--text); }
+.bviz__sq .pc--q { color: var(--accent); }
+
+/* long labels on phones: no rule, dot aligned with the first line */
+@media (max-width: 640px) {
+  .case__head .eyebrow { align-items: flex-start; letter-spacing: 0.14em; line-height: 1.5; }
+  .case__head .eyebrow::before { margin-top: 0.42em; }
+  .case__head .eyebrow::after { display: none; }
+}

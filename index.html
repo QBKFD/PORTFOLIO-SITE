@@ -7,11 +7,15 @@
   <title>Jakub Waszczak · OPARLI</title>
   <meta name="description" content="Quantitative research and trading systems by Jakub Waszczak. Structure, found in noise." />
 
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=z3" />
+  <link rel="stylesheet" href="css/home.css?v=z3" />
 
   <!-- Motion guard: hide-before-reveal states apply only with html.anim, set here when
        motion is allowed; dropped again if GSAP has not loaded in 3 s. -->
@@ -28,7 +32,6 @@
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <div class="nav__inner">
-      <a href="#top" class="nav__name">OPARLI</a>
       <nav class="nav__links" aria-label="Primary">
         <a href="#projects">Projects</a>
         <span class="nav__sep" aria-hidden="true">·</span>
@@ -49,9 +52,8 @@
         <canvas class="hero__canvas" id="hero-canvas" aria-hidden="true"></canvas>
         <div class="hero__veil" aria-hidden="true"></div>
         <div class="hero__content">
-          <p class="hero__brand"><span class="mask"><span>OPARLI.</span></span></p>
           <p class="hero__lead"><span class="mask"><span style="--i:0">A</span></span> <span class="mask"><span style="--i:1">corner</span></span> <span class="mask"><span style="--i:2">for</span></span> <span class="mask"><span style="--i:3">everything</span></span> <span class="mask"><span style="--i:4">I</span></span> <span class="mask"><span style="--i:5">build,</span></span> <span class="mask"><span style="--i:6">test,</span></span>&nbsp;<span class="mask"><span style="--i:7">and</span></span>&nbsp;<span class="mask"><span style="--i:8">break.</span></span></p>
-          <p class="hero__attr mono">Jakub Waszczak · Data Analyst, R&amp;D</p>
+          <p class="hero__attr mono"><span class="sr-only">Jakub Waszczak · Data Analyst, R&amp;D · Models, platforms and tools I build</span><span class="hero__type" aria-hidden="true"><span style="--c:0">J</span><span style="--c:1">a</span><span style="--c:2">k</span><span style="--c:3">u</span><span style="--c:4">b</span> <span style="--c:5">W</span><span style="--c:6">a</span><span style="--c:7">s</span><span style="--c:8">z</span><span style="--c:9">c</span><span style="--c:10">z</span><span style="--c:11">a</span><span style="--c:12">k</span> <span style="--c:13">·</span> <span style="--c:14">D</span><span style="--c:15">a</span><span style="--c:16">t</span><span style="--c:17">a</span> <span style="--c:18">A</span><span style="--c:19">n</span><span style="--c:20">a</span><span style="--c:21">l</span><span style="--c:22">y</span><span style="--c:23">s</span><span style="--c:24">t</span><span style="--c:25">,</span> <span style="--c:26">R</span><span style="--c:27">&amp;</span><span style="--c:28">D<span class="hero__attr-sep">&nbsp;·</span></span> <span class="hero__attr-more"><span style="--c:30">M</span><span style="--c:31">o</span><span style="--c:32">d</span><span style="--c:33">e</span><span style="--c:34">l</span><span style="--c:35">s</span><span style="--c:36">,</span> <span style="--c:37">p</span><span style="--c:38">l</span><span style="--c:39">a</span><span style="--c:40">t</span><span style="--c:41">f</span><span style="--c:42">o</span><span style="--c:43">r</span><span style="--c:44">m</span><span style="--c:45">s</span> <span style="--c:46">a</span><span style="--c:47">n</span><span style="--c:48">d</span> <span style="--c:49">t</span><span style="--c:50">o</span><span style="--c:51">o</span><span style="--c:52">l</span><span style="--c:53">s</span> <span style="--c:54">I</span> <span style="--c:55">b</span><span style="--c:56">u</span><span style="--c:57">i</span><span style="--c:58">l</span><span style="--c:59">d</span></span></span></p>
         </div>
         <div class="hero__scroll-wrap">
           <a href="#projects" class="hero__scroll" aria-label="Scroll to content">
@@ -72,20 +74,38 @@
           <article class="card">
             <h3 class="card__title">BLASTRADIUS: can an LLM find the root cause of an outage?</h3>
             <p class="card__body">
-              A fault-injection benchmark that breaks a live microservice stack on purpose and
-              scores rule-based, statistical and Claude root cause analysis on <span data-count="92">92</span> held-out,
-              preregistered runs. Every method found all <span data-count="78">78</span> faults; they split on false alarms,
-              5 of 14 for rules against 0 for a z-score detector.
+              A fault-injection benchmark that breaks a live ten-container AI service on purpose,
+              where symptoms surface away from their cause, and scores rule-based, statistical and
+              Claude root cause analysis on <span data-count="84">84</span> held-out, preregistered runs. Claude Opus named
+              the faulty component in <span class="nowrap"><span data-count="92">92</span>%</span> of faults against <span class="nowrap"><span data-count="63">63</span>%</span> for rules, but raised false
+              alarms on 8 of 24 healthy controls, where rules raised none.
             </p>
-            <p class="card__tech mono">Python · Docker · Toxiproxy · OpenTelemetry · Jaeger · Prometheus · Claude API</p>
+            <p class="card__tech mono">Python · Docker · Toxiproxy · OpenTelemetry · Jaeger · Prometheus · Redis · Claude API</p>
             <p class="links">
-              <a class="link" href="https://github.com/QBKFD/BLASTRADIUS" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="link" href="https://github.com/QBKFD/BLASTRADIUS" target="_blank" rel="noopener">GitHub</a>
               <a class="link" href="projects/blastradius/index.html">Explore the benchmark →</a>
             </p>
           </article>
 
           <article class="card">
-            <h3 class="card__title">OPARLI: an end-to-end, falsification-first quant research platform</h3>
+            <h3 class="card__title">PROMPTWALL: an LLM guardrail proxy, validated</h3>
+            <p class="card__body">
+              FastAPI middleware that runs secret, PII and prompt-injection detectors on every
+              request, resolves them through a fail-closed YAML policy (block, mask, log) and gates
+              the model call behind a token budget. The injection classifier scored F1 0.94 in
+              distribution but flagged <span class="nowrap"><span data-count="96.5" data-decimals="1">96.5</span>%</span> of benign prompts out of distribution,
+              so it was downgraded from block to log.
+            </p>
+            <p class="card__tech mono">Python · FastAPI · scikit-learn · DistilBERT · Claude API · bootstrap CIs</p>
+            <p class="status mono"><span class="dot" aria-hidden="true">●</span>In progress · stages 1 and 2 of 6 built, LLM judge next</p>
+            <p class="links">
+              <a class="link" href="https://github.com/QBKFD/PROMPTWALL" target="_blank" rel="noopener">GitHub</a>
+              <a class="link" href="projects/promptwall/index.html">Explore the guardrails →</a>
+            </p>
+          </article>
+
+          <article class="card">
+            <h3 class="card__title">OPARLI: an AI-augmented quant research platform for commodity markets</h3>
             <p class="card__body">
               A research system for commodities, validated on gold so far, where every
               hypothesis is pre-registered and tested on data sealed in code. Live, a scanner
@@ -94,21 +114,27 @@
             </p>
             <p class="card__tech mono">Python · LangGraph · IBKR · Redis · SQLite · Docker · AWS</p>
             <p class="links">
-              <a class="link" href="https://github.com/QBKFD/OPARLI-LLM-FORWARD" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="link" href="https://github.com/QBKFD/OPARLI-LLM-FORWARD" target="_blank" rel="noopener">GitHub</a>
               <a class="link" href="projects/agentic-trading/index.html">Explore the first version →</a>
             </p>
           </article>
 
           <article class="card">
-            <h3 class="card__title">Quant hackathon: a bot-only competition platform</h3>
+            <h3 class="card__title">QUANT COMPETITIONS: a bot-only competition platform</h3>
             <p class="card__body">
-              The platform behind a quant hackathon: teams submit bots for Kelly Survival and
-              Reconnaissance Blind Chess, and every match runs sandboxed, seeded and replayable.
-              Both game engines, the participant kits, the replay viewer and red-teamed house
-              bots are done; the leaderboard is next.
+              The platform behind <a class="card__inline-link" href="https://quantcompetitions.com" target="_blank" rel="noopener">quantcompetitions.com</a>: teams submit bots for Kelly Survival, a
+              betting game on a hidden, drifting coin, and Reconnaissance Blind Chess, chess where
+              you cannot see your opponent. Every match runs sandboxed, seeded and replayable, scored
+              against an oracle or a ladder of house bots, and 69 hostile chaos bots check that no
+              submission can crash a match or the host.
             </p>
-            <p class="card__tech mono">Python · Docker · reconchess · Stockfish · pytest · hypothesis</p>
-            <p class="status mono"><span class="dot" aria-hidden="true">●</span>Repository private, for obvious reasons: it holds the house bots and the scoring.</p>
+            <p class="card__tech mono">Python · Docker · NumPy · SciPy · reconchess · Stockfish 19 · FastAPI · pytest · Hypothesis</p>
+            <p class="status mono"><span class="dot" aria-hidden="true">●</span>Showcase repositories public; the source stays private while the competition is live.</p>
+            <p class="links">
+              <a class="link" href="https://github.com/QBKFD/QUANTCOMP_KELLY" target="_blank" rel="noopener">Kelly Survival</a>
+              <a class="link" href="https://github.com/QBKFD/QUANTCOMP_CHESS" target="_blank" rel="noopener">Blind Chess</a>
+              <a class="link" href="projects/quant-competitions/index.html">See how the games work →</a>
+            </p>
           </article>
 
         </div>
@@ -146,7 +172,7 @@
             </p>
             <p class="row__note mono">Pre-registered · Sealed from Oct 2026, enforced in code · Holdout read once · BH-corrected</p>
             <p class="links">
-              <a class="link" href="https://github.com/QBKFD/OPARLI-LLM-FORWARD/blob/main/research/README.md" target="_blank" rel="noopener">Every study and report on GitHub ↗</a>
+              <a class="link" href="https://github.com/QBKFD/OPARLI-LLM-FORWARD/blob/main/research/README.md" target="_blank" rel="noopener">Every study and report on GitHub</a>
             </p>
           </article>
 
@@ -161,7 +187,7 @@
             </p>
             <p class="row__note mono">TensorFlow · PyTorch · XGBoost · Walk-forward · Diebold-Mariano · Model Confidence Set</p>
             <p class="links">
-              <a class="link" href="https://github.com/QBKFD/COMMODITIES-FORECAST-NN" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="link" href="https://github.com/QBKFD/COMMODITIES-FORECAST-NN" target="_blank" rel="noopener">GitHub</a>
             </p>
           </article>
 
@@ -176,7 +202,7 @@
             </p>
             <p class="row__note mono">ECM family · Dynamic forecasts · Diebold-Mariano · NII impact</p>
             <p class="links">
-              <a class="link" href="https://github.com/QBKFD/NMD-PASSTHROUGH-BACKTEST" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="link" href="https://github.com/QBKFD/NMD-PASSTHROUGH-BACKTEST" target="_blank" rel="noopener">GitHub</a>
             </p>
           </article>
 
@@ -189,7 +215,7 @@
               tasks and fell more than 15 points behind on complex multiclass ones.
             </p>
             <p class="links">
-              <a class="link" href="https://github.com/QBKFD/XAI-ML" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="link" href="https://github.com/QBKFD/XAI-ML" target="_blank" rel="noopener">GitHub</a>
             </p>
           </article>
 
@@ -201,7 +227,7 @@
             </p>
             <p class="row__note mono">FinBERT · NLP · TF-IDF · NER · LDA</p>
             <p class="links">
-              <a class="link" href="https://github.com/QBKFD/NLP-RNN-SENTIMENT-STOCK-ANALYSIS" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="link" href="https://github.com/QBKFD/NLP-RNN-SENTIMENT-STOCK-ANALYSIS" target="_blank" rel="noopener">GitHub</a>
             </p>
           </article>
 
@@ -250,12 +276,12 @@
 
   </main>
 
-  <script src="js/hero.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/hero.js?v=z3" defer></script>
+  <script src="js/main.js?v=z3" defer></script>
   <script src="js/vendor/gsap.min.js" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js" defer></script>
   <script src="js/vendor/lenis.min.js" defer></script>
-  <script src="js/ease.js" defer></script>
-  <script src="js/motion.js" defer></script>
+  <script src="js/ease.js?v=z3" defer></script>
+  <script src="js/motion.js?v=z3" defer></script>
 </body>
 </html>

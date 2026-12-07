@@ -12,6 +12,21 @@
   if (!stage || !cv) return;
 
   var g = cv.getContext("2d");
+
+  // ---- palette: read once from CSS custom properties on the stage, so a page can
+  //      re-colour the hero without touching this file. Fallbacks = the original
+  //      dark/yellow look (a page that sets nothing renders exactly as before). ----
+  var css = getComputedStyle(stage);
+  function prop(name, fallback) { var v = css.getPropertyValue(name).trim(); return v || fallback; }
+  var PAL = {
+    // "transparent": the canvas only clears each frame and the stage's own CSS
+    // background shows through (composited, no per-frame fill). Any colour: filled.
+    ground: prop("--hero-ground", "#0b0b0d"),
+    line: prop("--hero-line", "168,172,182"),      // contour rgb
+    band: prop("--hero-band", "226,186,74"),       // migrating accent band rgb
+    dust: prop("--hero-dust", "#c7c9d0")
+  };
+  var clearGround = PAL.ground === "transparent";
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var noHover = window.matchMedia("(hover: none)").matches;
 
@@ -66,7 +81,7 @@
     if (blur > 0) c2.filter = "blur(" + blur + "px)"; // applied once, at build time
     c2.beginPath();
     c2.arc(d / 2, d / 2, radius, 0, 6.2832);
-    c2.fillStyle = "#c7c9d0";
+    c2.fillStyle = PAL.dust;
     c2.fill();
     return { canvas: c, half: d / 2 };
   }
@@ -124,27 +139,36 @@
   function smoothstep(x) { return x * x * (3 - 2 * x); }
   function smooth(vv) { return vv * vv * (3 - 2 * vv); } // prototype's regional-fade easing
 
-  // ---- interaction wiring (skipped for reduced-motion / touch) ----
+  // ---- interaction wiring (skipped for reduced motion) ----
+  // Mouse: the rings follow the cursor. Touch: they follow the finger while it is down
+  // and ease back when it lifts. Touch listeners are passive, so scrolling still works.
+  function aim(clientX, clientY) {
+    var r = stage.getBoundingClientRect();
+    mx = (clientX - r.left) / r.width;
+    my = (clientY - r.top) / r.height;
+    inside = 1;
+  }
   if (!reduceMotion) {
     window.addEventListener("scroll", updateScrollTarget, { passive: true });
     updateScrollTarget();
     if (!noHover) {
-      stage.addEventListener("mousemove", function (ev) {
-        var r = stage.getBoundingClientRect();
-        mx = (ev.clientX - r.left) / r.width;
-        my = (ev.clientY - r.top) / r.height;
-        inside = 1;
-      });
+      stage.addEventListener("mousemove", function (ev) { aim(ev.clientX, ev.clientY); });
       stage.addEventListener("mouseleave", function () { inside = 0; });
     }
+    function onTouch(ev) { var tc = ev.touches[0]; if (tc) aim(tc.clientX, tc.clientY); }
+    function offTouch(ev) { if (!ev.touches.length) inside = 0; }
+    stage.addEventListener("touchstart", onTouch, { passive: true });
+    stage.addEventListener("touchmove", onTouch, { passive: true });
+    stage.addEventListener("touchend", offTouch, { passive: true });
+    stage.addEventListener("touchcancel", offTouch, { passive: true });
   }
 
   // ---- one drawing pass (renders at current t / e) ----
   function draw() {
     var NC = contourCount();
     var SEG = segCount();
-    g.fillStyle = "#0b0b0d";
-    g.fillRect(0, 0, W, H);
+    if (clearGround) g.clearRect(0, 0, W, H);
+    else { g.fillStyle = PAL.ground; g.fillRect(0, 0, W, H); }
 
     var alphaMul = 1 - e * 0.92;            // fade lines as page scrolls
     var strEff = str * (1 - e);             // cursor influence fades with scroll
@@ -180,15 +204,16 @@
       }
       if (strokeA <= 0.001 && bright <= 0.001) continue;
       if (bright > 0.001) {
-        var cr = Math.round(168 + (255 - 168) * bright);
-        var cg = Math.round(172 + (255 - 172) * bright);
-        var cb = Math.round(182 + (255 - 182) * bright);
+        var lc = PAL.line.split(",");
+        var cr = Math.round(+lc[0] + (255 - lc[0]) * bright);
+        var cg = Math.round(+lc[1] + (255 - lc[1]) * bright);
+        var cb = Math.round(+lc[2] + (255 - lc[2]) * bright);
         g.strokeStyle = "rgba(" + cr + "," + cg + "," + cb + "," + strokeA + ")";
         g.lineWidth = 0.6 + bright * 0.9;
       } else {
         g.strokeStyle = yel
-          ? "rgba(226,186,74," + strokeA + ")"
-          : "rgba(168,172,182," + strokeA + ")";
+          ? "rgba(" + PAL.band + "," + strokeA + ")"
+          : "rgba(" + PAL.line + "," + strokeA + ")";
         g.lineWidth = yel ? 0.85 : 0.6;
       }
       var capX = 0, capY = 0, capBest = 99, capOn = (rareOn && i === rareIndex && rarePointA >= 0);

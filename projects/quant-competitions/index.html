@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quant Competitions · OPARLI</title>
+  <meta name="description" content="The platform behind quantcompetitions.com: bot-only competitions in Kelly Survival, a betting game on a hidden drifting coin, and Reconnaissance Blind Chess. How the games work, how bots are scored, and how the sandbox keeps it fair." />
+
+  <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../../img/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../../css/style.css?v=l2" />
+  <link rel="stylesheet" href="../../css/case.css?v=l2" />
+  <link rel="stylesheet" href="../../css/case-light.css?v=l2" />
+</head>
+<body>
+
+  <header class="nav is-scrolled" id="nav">
+    <div class="nav__inner">
+      <a href="../../index.html" class="nav__name">OPARLI</a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="../../index.html#projects">Projects</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#research">Research</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#about">About</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="case">
+    <a href="../../index.html#projects" class="case__back">← Back to projects</a>
+
+    <header class="case__head">
+      <p class="eyebrow eyebrow--accent">Project</p>
+      <h1 class="case__title">Quant Competitions</h1>
+      <p class="case__standfirst">
+        The platform behind <a href="https://quantcompetitions.com" target="_blank" rel="noopener">quantcompetitions.com</a>.
+        Nobody plays by hand: teams submit bots, the server runs them in a sandbox, and every
+        match is seeded, scored and replayable. Two games, each a different kind of reasoning
+        under uncertainty.
+      </p>
+      <p class="case__meta mono">
+        Python · NumPy · SciPy · Docker · reconchess · Stockfish 19 · FastAPI · pytest · Hypothesis · mypy strict
+        &nbsp;·&nbsp; <a href="https://github.com/QBKFD/QUANTCOMP_KELLY" target="_blank" rel="noopener">Kelly Survival ↗</a>
+        &nbsp;·&nbsp; <a href="https://github.com/QBKFD/QUANTCOMP_CHESS" target="_blank" rel="noopener">Blind Chess ↗</a>
+      </p>
+    </header>
+
+    <ol class="path">
+
+      <li class="stage" id="games">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">01 · What it is</p>
+        <h2 class="stage__title">Two games, bots only, and a live competition</h2>
+        <p class="stage__body">
+          Kelly Survival tests how a bot sizes risk when the odds are hidden and keep changing.
+          Reconnaissance Blind Chess tests how it reasons when it cannot see the board. I built
+          both game engines, the sandbox that runs untrusted code, the scoring, the house bots
+          to beat and the replay viewers. The source is private because it runs a live
+          competition; the two repositories linked above explain what is inside, and I am happy
+          to walk through the code in an interview.
+        </p>
+      </li>
+
+      <li class="stage" id="kelly">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">02 · Kelly Survival · the game</p>
+        <h2 class="stage__title">Bet on a coin whose bias you cannot see</h2>
+        <p class="stage__body">
+          A bot starts with $1,000 and plays 500 rounds on a biased coin. Each round it chooses
+          what fraction of its bankroll to bet. The win probability is hidden, drifts, and
+          sometimes jumps to a new regime; each round comes with a noisy signal. Fall below $10
+          and you are ruined. In the real game a bookmaker also posts lagged, biased odds, and a
+          better signal can be bought at a price.
+        </p>
+        <div class="sviz" id="kviz" role="group" aria-label="Animation: three bettors' bankrolls on one simulated path">
+          <canvas class="sviz__canvas sviz__canvas--tall" aria-hidden="true"></canvas>
+          <div class="sviz__legend">
+            <span><span class="sviz__line sviz__line--oracle" aria-hidden="true"></span>Oracle, sees the hidden bias <b class="reg" id="kviz-r0"></b></span>
+            <span><span class="sviz__line sviz__line--learn" aria-hidden="true"></span>Learns from signals, half Kelly <b class="reg" id="kviz-r1"></b></span>
+            <span><span class="sviz__line sviz__line--fixed" aria-hidden="true"></span>Always bets 25% <b class="reg" id="kviz-r2"></b></span>
+          </div>
+          <div class="sviz__controls">
+            <button class="sviz__toggle" type="button" id="kviz-new">New path</button>
+          </div>
+          <p class="sviz__note">
+            An illustrative simulation in your browser, not the competition engine: even odds, no
+            bookmaker, no paid signal. Log scale; dotted lines are regime changes. On one path the
+            overbettor can get lucky; the score below shows why it loses over many.
+          </p>
+        </div>
+      </li>
+
+      <li class="stage" id="score">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">03 · Kelly Survival · the score</p>
+        <h2 class="stage__title">Judged against an oracle, on paths nobody has seen</h2>
+        <p class="stage__body">
+          Every bot is compared with an oracle that bets full Kelly with perfect knowledge of the
+          hidden process, on the same path. Regret is the log of the bot's final bankroll minus
+          the log of the oracle's, and the score is the median regret over 1,000 secret paths.
+          Log wealth matches what Kelly maximises, and the median means one lucky path never
+          decides a ranking.
+        </p>
+        <div class="sviz" id="kdist" role="group" aria-label="Animation: regret of each bettor over many simulated paths, with the median marked">
+          <canvas class="sviz__canvas" aria-hidden="true"></canvas>
+          <div class="sviz__legend">
+            <span>regret = ln(bot) − ln(oracle) &nbsp;·&nbsp; score = median</span>
+          </div>
+          <p class="sviz__note">
+            Each dot is one simulated path; the bar is the median. Same simplified game as above,
+            300 paths here instead of the competition's 1,000.
+          </p>
+        </div>
+      </li>
+
+      <li class="stage" id="chess">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">04 · Blind chess · the game</p>
+        <h2 class="stage__title">Chess, but you cannot see your opponent</h2>
+        <p class="stage__body">
+          In Reconnaissance Blind Chess each turn has two parts. First a bot senses: it reveals
+          one 3×3 window of the board. Then it moves, and the move may fail or capture something
+          it did not know was there. There is no check; you win by capturing the king. A good bot
+          keeps a belief over many possible boards and chooses where to look.
+        </p>
+        <div class="sviz bviz" id="bviz" role="group" aria-label="Animation: a short blind chess sequence, true board next to what White's bot knows">
+          <div class="bviz__boards">
+            <div class="bviz__board-wrap">
+              <p class="bviz__cap">TRUE BOARD · nobody sees this</p>
+              <div class="bviz__board" id="bviz-true"></div>
+            </div>
+            <div class="bviz__board-wrap">
+              <p class="bviz__cap">WHAT WHITE'S BOT KNOWS</p>
+              <div class="bviz__board" id="bviz-view"><span class="bviz__window" aria-hidden="true"></span></div>
+            </div>
+          </div>
+          <p class="bviz__step" id="bviz-step"></p>
+          <p class="sviz__note" id="bviz-note" aria-live="polite"></p>
+          <div class="sviz__controls">
+            <button class="sviz__toggle" type="button" id="bviz-next">Next step</button>
+            <button class="sviz__toggle" type="button" id="bviz-play" aria-pressed="true">Auto-play: on</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="stage" id="platform">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">05 · The platform</p>
+        <h2 class="stage__title">Untrusted code in, a fair and repeatable result out</h2>
+        <p class="stage__body">
+          Every submission runs as its own process in a Docker container with no network and
+          capped resources, and talks to the engine over a versioned JSON-lines protocol with one
+          validation boundary. Late, invalid or crashed answers cost a penalty or a strike, never
+          a crashed match. In chess a bot gets one core, and between its calls it is frozen, so it
+          cannot think on its opponent's time; a test proves it gets zero CPU while suspended.
+          In Kelly Survival all randomness is drawn before any bot acts, so the same seed and the
+          same bot give a byte-identical replay; in chess, games where the machine slept or was
+          overloaded are flagged and replayed with the same seed.
+        </p>
+        <div class="fig" role="img" aria-label="Pipeline: a team submits a bot, it runs in a sandbox, talks to a pure seeded engine over a validated protocol, and every match produces a replay and a score">
+          <p class="fig__swipe" aria-hidden="true">swipe →</p>
+          <svg viewBox="0 0 760 130" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f-arrow" d="M0 0 L10 5 L0 10 z"/></marker>
+            </defs>
+            <rect class="f-node" x="4" y="34" width="132" height="80" rx="8"/>
+            <rect class="f-node f-node--hot" x="160" y="34" width="132" height="80" rx="8"/>
+            <rect class="f-node" x="316" y="34" width="132" height="80" rx="8"/>
+            <rect class="f-node f-node--key" x="472" y="34" width="132" height="80" rx="8"/>
+            <rect class="f-node" x="628" y="34" width="128" height="80" rx="8"/>
+            <line class="f-edge" x1="137" y1="74" x2="156" y2="74" marker-end="url(#arq)"/>
+            <line class="f-edge" x1="293" y1="74" x2="312" y2="74" marker-end="url(#arq)"/>
+            <line class="f-edge" x1="449" y1="74" x2="468" y2="74" marker-end="url(#arq)"/>
+            <line class="f-edge" x1="605" y1="74" x2="624" y2="74" marker-end="url(#arq)"/>
+            <text class="f-step" x="70" y="22" text-anchor="middle">01 SUBMIT</text>
+            <text class="f-step" x="226" y="22" text-anchor="middle">02 SANDBOX</text>
+            <text class="f-step" x="382" y="22" text-anchor="middle">03 PROTOCOL</text>
+            <text class="f-step" x="538" y="22" text-anchor="middle">04 ENGINE</text>
+            <text class="f-step" x="692" y="22" text-anchor="middle">05 RESULT</text>
+            <text class="f-title" x="70" y="72" text-anchor="middle">Team's bot</text>
+            <text class="f-sub" x="70" y="92" text-anchor="middle">any code</text>
+            <text class="f-title" x="226" y="72" text-anchor="middle">Docker</text>
+            <text class="f-sub" x="226" y="92" text-anchor="middle">no network, caps</text>
+            <text class="f-title" x="382" y="72" text-anchor="middle">JSON lines</text>
+            <text class="f-sub" x="382" y="92" text-anchor="middle">validated, timed</text>
+            <text class="f-title" x="538" y="72" text-anchor="middle">Pure engine</text>
+            <text class="f-sub" x="538" y="92" text-anchor="middle">seeded, no I/O</text>
+            <text class="f-title" x="692" y="72" text-anchor="middle">Replay, score</text>
+            <text class="f-sub" x="692" y="92" text-anchor="middle">seeded, replayable</text>
+          </svg>
+        </div>
+        <p class="stage__body">
+          To prove the host holds, a chaos suite throws hostile bots at it: fork bombs, memory
+          hogs, network access, output floods, garbage lines, hangs, illegal moves and crashes at
+          import. 35 of them for Kelly Survival, 34 for chess.
+        </p>
+      </li>
+
+      <li class="stage" id="house">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">06 · House bots and red teaming</p>
+        <h2 class="stage__title">Something worth beating, and people who tried</h2>
+        <p class="stage__body">
+          Each game has a ladder of house bots in tiers, up to a final boss, and every tier must
+          beat the one below with confidence intervals to show it. In chess the tiers are assigned
+          by definition, never from results. In chess one benchmark is adapted from
+          StrangeFish2, the NeurIPS 2022 winner. Independent teams built bots against the starter
+          kits to beat the house, and their results set the difficulty. LLM-driven bots played as
+          competitors too, and every part of the platform that puts an LLM in the loop was
+          attacked with prompt injection through what participants control: code, comments, bot
+          names and output. Every finding became a regression test.
+        </p>
+      </li>
+
+      <li class="stage" id="numbers">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">07 · By the numbers</p>
+        <h2 class="stage__title">Two engines, one standard</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__num"><span data-countup="838" data-decimals="0">0</span></div>
+            <div class="stat__label">tests, 325 Kelly + 513 chess, plus Linux CI with Docker</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num"><span data-countup="69" data-decimals="0">0</span></div>
+            <div class="stat__label">hostile chaos bots, 35 + 34</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num"><span data-countup="1000" data-decimals="0">0</span></div>
+            <div class="stat__label">secret paths per Kelly scoring set</div>
+          </div>
+        </div>
+        <p class="stat__caption">
+          About 15,800 lines of Python for Kelly Survival and 33,700 for chess, including the
+          vendored engine bot. What stays private, on purpose: engine parameters, house bots,
+          the oracle, calibration reports, red-team bots and attack prompts.
+        </p>
+      </li>
+
+    </ol>
+  </main>
+
+  <script src="../../js/ease.js?v=l2" defer></script>
+  <script src="../../js/case.js?v=l2" defer></script>
+  <script src="../../js/scene-kelly.js?v=l2" defer></script>
+  <script src="../../js/scene-rbc.js?v=l2" defer></script>
+</body>
+</html>

@@ -17,7 +17,8 @@
   var resampleBtn = document.getElementById("dviz-resample");
   var segBtns = root.querySelectorAll(".dviz__seg button");
 
-  var ACCENT = "226,186,74", GREY = "139,140,147", LINE = "168,172,182", TEXT = "240,240,242";
+  var RGB = window.OPARLI_RGB || function (n, f) { return f; };
+  var ACCENT = RGB("--accent", "226,186,74"), SELL = RGB("--sell", "150,175,203"), GREY = RGB("--text-dim", "139,140,147"), LINE = RGB("--grey-line", "168,172,182"), TEXT = RGB("--text", "240,240,242"), PANEL = RGB("--bg-raise", "19,19,22");
 
   // ---- model ----
   var N = 64, WIN = 10, BASE = 0.15, SIG = 0.42, CHG = Math.round(N * 0.6), DROP = 0.34;

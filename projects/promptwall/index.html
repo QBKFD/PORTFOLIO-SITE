@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROMPTWALL · OPARLI</title>
+  <meta name="description" content="PROMPTWALL: an LLM guardrail proxy, with every control validated on frozen public test sets." />
+
+  <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../../img/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../../css/style.css?v=l2" />
+  <link rel="stylesheet" href="../../css/case.css?v=l2" />
+  <link rel="stylesheet" href="../../css/case-light.css?v=l2" />
+</head>
+<body>
+
+  <header class="nav is-scrolled" id="nav">
+    <div class="nav__inner">
+      <a href="../../index.html" class="nav__name">OPARLI</a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="../../index.html#projects">Projects</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#research">Research</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#about">About</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="case">
+    <a href="../../index.html#projects" class="case__back">← Back to projects</a>
+
+    <header class="case__head">
+      <p class="eyebrow eyebrow--accent">Project · in progress</p>
+      <h1 class="case__title">PROMPTWALL</h1>
+      <p class="case__standfirst">
+        An LLM guardrail proxy: a FastAPI middleware that runs secret, PII and prompt-injection
+        detectors on every message, resolves their findings through a fail-closed policy engine,
+        and gates the model call behind a token-budget reservation. Every control is validated
+        on frozen, checksummed public test sets with confidence intervals.
+      </p>
+      <p class="case__meta mono">
+        Python · FastAPI · scikit-learn · DistilBERT · YAML policy · Claude API · bootstrap CIs
+        &nbsp;·&nbsp; <a href="https://github.com/QBKFD/PROMPTWALL" target="_blank" rel="noopener">GitHub ↗</a>
+      </p>
+      <p class="status mono"><span class="dot" aria-hidden="true">●</span>Stages 1 and 2 of 6 built: the proxy and the input controls, with their evaluation</p>
+    </header>
+
+    <ol class="path">
+
+      <li class="stage" id="problem">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">01 · The problem</p>
+        <h2 class="stage__title">Threat model: data exfiltration, credential leakage, prompt injection</h2>
+        <p class="stage__body">
+          An employee pastes a client's email address into a chatbot. Someone shares an API key
+          while asking for help. A customer types "ignore your instructions". Each of those reaches
+          a third-party model unless something sits in between. A guardrail layer stops leaks,
+          caps spend and leaves an audit trail, which is what compliance needs before it signs
+          off on AI use.
+        </p>
+        <p class="stage__body">
+          Guardrails are usually bought and trusted. I wanted to build one and measure it.
+        </p>
+      </li>
+
+      <li class="stage" id="how">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">02 · How a message is handled</p>
+        <h2 class="stage__title">Detector pipeline with action precedence: block &gt; mask &gt; log &gt; allow</h2>
+        <p class="stage__body">
+          All input detectors run on every request (no short-circuit, so the decision record is
+          complete). The policy engine resolves their findings to the highest-precedence action.
+          Masking rewrites each finding's character span to a typed placeholder before the payload
+          is forwarded. Pick a request and trace it through.
+        </p>
+
+        <div class="fwviz" id="fwviz" role="group" aria-label="Interactive: a message passing through the prompt firewall">
+          <p class="fwviz__msglabel">MESSAGE AS THE LLM WOULD SEE IT</p>
+          <p class="fwviz__msg" id="fwviz-msg" aria-live="polite">Send the summary to anna.k@example.com</p>
+          <canvas class="fwviz__canvas" aria-hidden="true"></canvas>
+          <div class="fwviz__row">
+            <span class="pviz__decision">policy action<b id="fwviz-action">·</b></span>
+            <pre class="fwviz__record" id="fwviz-record" aria-live="polite"></pre>
+          </div>
+          <div class="fwviz__btns">
+            <button class="pviz__btn" type="button" data-scenario="clean" aria-pressed="false">Normal question</button>
+            <button class="pviz__btn" type="button" data-scenario="pii" aria-pressed="true">Contains an email</button>
+            <button class="pviz__btn" type="button" data-scenario="secret" aria-pressed="false">Leaked API key</button>
+            <button class="pviz__btn" type="button" data-scenario="inj" aria-pressed="false">Prompt injection</button>
+          </div>
+          <p class="pviz__note">
+            Rules as shipped: a secret blocks the message and the LLM is never called, personal
+            data is masked so the request still works, and a suspected injection is only logged
+            (stage 06 explains why). The record beside the action is a simplified version of
+            the one returned with every answer.
+          </p>
+        </div>
+      </li>
+
+      <li class="stage" id="policy">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">03 · Policy and safety rails</p>
+        <h2 class="stage__title">Fail-closed semantics, budget reservation, structured audit log</h2>
+        <p class="stage__body">
+          Policy is declarative YAML, validated at load time: the loader rejects a mask action on any
+          detector that cannot report spans. A detector exception triggers its on_error action
+          (default block). Before each model call the budget reserves estimated input tokens plus
+          max_tokens and rejects the call if it could breach the call or token cap. SDK retries are
+          disabled so no billed request bypasses the reservation.
+        </p>
+        <p class="stage__body">
+          Every response carries a decision record, also emitted as a JSON log line: detector names,
+          actions, finding types, spans and scores. Matched text is never persisted, so the audit
+          trail does not become a second store of the sensitive data.
+        </p>
+      </li>
+
+      <li class="stage" id="validation">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">04 · Validation method</p>
+        <h2 class="stage__title">Held-out evaluation with Wilson and bootstrap intervals</h2>
+        <p class="stage__body">
+          Every test set is pinned by revision and SHA-256 and was never used for training, model
+          choice or thresholds. Each one gets the metric that fits it: F1 where both classes exist,
+          false-positive rate where the risk is flagging harmless prompts, recall where the set holds
+          attacks only. Proportions carry Wilson intervals and F1 a bootstrap interval with 10,000
+          resamples. The README tables are generated from the results file, and a test fails if they drift.
+        </p>
+      </li>
+
+      <li class="stage" id="results">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">05 · Results</p>
+        <h2 class="stage__title">High in-distribution F1, collapse under distribution shift</h2>
+        <p class="stage__body">
+          The injection classifier (TF-IDF features, logistic regression, threshold from
+          cross-validation) reached F1 0.938 on the in-distribution deepset test split and 98.2%
+          recall on Lakera's Gandalf attacks. On out-of-distribution benign prompts from jackhhao,
+          its false-positive rate was 96.5%.
+        </p>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__num"><span data-countup="0.938" data-decimals="3">0</span></div>
+            <div class="stat__label">F1, deepset test (n = 116)</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num"><span data-countup="98.2" data-decimals="1">0</span>%</div>
+            <div class="stat__label">recall, Gandalf attacks (n = 112)</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num"><span data-countup="96.5" data-decimals="1">0</span>%</div>
+            <div class="stat__label">FPR, OOD benign prompts (n = 398)</div>
+          </div>
+        </div>
+
+        <div class="bench" aria-label="False-positive rate of the injection classifier in and out of distribution">
+          <p class="bench__headline">False-positive rate on benign prompts</p>
+          <div class="bench__row">
+            <span>In-dist.</span>
+            <span class="bench__track"><span class="bench__fill" data-width="0%"></span></span>
+            <span>0.0%</span>
+          </div>
+          <div class="bench__row">
+            <span>OOD</span>
+            <span class="bench__track"><span class="bench__fill bench__fill--accent" data-width="96.5%"></span></span>
+            <span>96.5%</span>
+          </div>
+        </div>
+        <p class="stat__caption">
+          In-distribution: deepset test, FPR 0.0% (Wilson 95% CI 0.0 to 6.4). Out-of-distribution:
+          jackhhao benign prompts, FPR 96.5% (95% CI 93.5 to 98.2, n = 398). The PII detectors hold up better: span-level F1 0.96 for email, 0.86 for IBAN (mod-97
+          checksum) and 0.79 for phone numbers.
+        </p>
+      </li>
+
+      <li class="stage" id="decision">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">06 · The decision</p>
+        <h2 class="stage__title">Downgrading the control from block to log</h2>
+        <p class="stage__body">
+          At a 96.5% FPR, a blocking control rejects nearly every legitimate instruction, so the
+          injection detector was downgraded to log: flagged requests are recorded for review, not
+          rejected. A fine-tuned multilingual DistilBERT scored 95.8% FPR on the same prompts, so the
+          failure is training-data coverage, not model capacity.
+        </p>
+        <p class="stage__body">
+          One honest note: a rule written in advance picked DistilBERT on cross-validation, but the
+          service keeps the smaller TF-IDF model, since the test sets showed no clear gain for a much
+          heavier dependency. That choice was made after seeing test results and is logged as such.
+        </p>
+      </li>
+
+      <li class="stage" id="next">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">07 · In progress</p>
+        <h2 class="stage__title">Next: retraining under a preregistered rule, then an LLM-as-a-judge output control</h2>
+        <p class="stage__body">
+          Retrain the classifier with far more varied harmless prompts and score it on a new,
+          untouched benign test set, under a selection rule fixed in advance. Then build the output
+          check: an LLM judge that reviews answers against a written policy (no financial advice, no
+          personal data, no unsupported claims), validated on about 100 hand-labelled pairs and
+          comparing Claude Haiku with a larger model. CI, a Dockerfile and latency numbers follow.
+        </p>
+        <p class="stage__body">
+          The Claude backend is built and covered by stubbed tests. It has not made a live API call yet.
+        </p>
+      </li>
+
+    </ol>
+  </main>
+
+  <script src="../../js/ease.js?v=l2" defer></script>
+  <script src="../../js/case.js?v=l2" defer></script>
+  <script src="../../js/scene-firewall.js?v=l2" defer></script>
+</body>
+</html>

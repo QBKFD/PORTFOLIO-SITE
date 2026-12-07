@@ -16,6 +16,8 @@
   var slider = document.getElementById("rviz-strength");
   var newBtn = document.getElementById("rviz-new");
 
+  var RGB = window.OPARLI_RGB || function (n, f) { return f; };
+  var ACCENT = RGB("--accent", "226,186,74"), TEXT = RGB("--text", "240,240,242");
   var N = 12;
   var comp = [];        // {zf, zn, ret, leftRank, rightRank, curY, tgtY, leftY}
 
@@ -76,7 +78,7 @@
     comp.forEach(function (c) {
       var diff = Math.abs(c.leftRank - c.rightRank) / (N - 1);
       var a = 0.12 + 0.72 * (1 - diff);
-      g.strokeStyle = "rgba(226,186,74," + a.toFixed(3) + ")";
+      g.strokeStyle = "rgba(" + ACCENT + "," + a.toFixed(3) + ")";
       g.beginPath(); g.moveTo(xL, yLeft(c)); g.lineTo(xR, c.curY); g.stroke();
     });
     // nodes
@@ -84,15 +86,15 @@
     g.textBaseline = "middle";
     comp.forEach(function (c, i) {
       node(xL, yLeft(c)); node(xR, c.curY);
-      g.fillStyle = "rgba(240,240,242,0.68)";
+      g.fillStyle = "rgba(" + TEXT + ",0.75)";
       g.textAlign = "right"; g.fillText(String.fromCharCode(65 + i), xL - 14, yLeft(c));
       g.textAlign = "left"; g.fillText(String.fromCharCode(65 + i), xR + 14, c.curY);
     });
   }
   function node(x, y) {
     g.beginPath(); g.arc(x, y, 6, 0, 6.2832);
-    g.fillStyle = "rgba(226,186,74,0.16)"; g.fill();
-    g.lineWidth = 1; g.strokeStyle = "rgba(226,186,74,0.75)"; g.stroke();
+    g.fillStyle = "rgba(" + ACCENT + ",0.16)"; g.fill();
+    g.lineWidth = 1; g.strokeStyle = "rgba(" + ACCENT + ",0.75)"; g.stroke();
   }
 
   // ---- loop (only while right nodes are settling) ----

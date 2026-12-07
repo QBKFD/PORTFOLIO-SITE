@@ -1,0 +1,234 @@
+/* ============================================================
+   home.css: front-page theme, "light page, dark hero panel".
+   Loaded only by index.html, after style.css: it re-points the design tokens and
+   restyles front-page components. The case pages do not load it and keep the dark
+   theme until they are restyled. Motion (style.css "MOTION", js/motion.js) is
+   unchanged; only its colours are overridden here.
+   ============================================================ */
+
+:root {
+  --bg: #e6e8eb;          /* cool light grey page */
+  --bg-raise: #f5f6f8;    /* cards */
+  --line: #cdd2d9;        /* hairlines */
+  --text: #0d0f13;        /* headings, 15.6:1 on page */
+  --text-body: #3a3f47;   /* body, 8.6:1 */
+  --text-dim: #5c636d;    /* secondary, 4.9:1 */
+  --grey-line: #9aa3ae;
+
+  --accent: #2a5f8f;      /* ink blue: the text-safe accent, 5.5:1 on page */
+  --accent-dim: #2a5f8f;
+  --baby: #a9cfee;        /* baby blue: fills, lines, glow; never small text (1.3:1) */
+  --baby-wash: rgba(169, 207, 238, 0.35);
+
+  --panel-inset: 0px;     /* full-bleed hero on every screen size (the framed panel was */
+  --panel-radius: 0px;    /* clamp(8px, 1.1vw, 16px) inset with clamp(16px, 2vw, 28px) corners) */
+}
+
+::selection { background: var(--baby); color: var(--text); }
+
+/* ---------- type scale: one step larger than the case pages ---------- */
+body { font-size: 18px; }
+.card__tech, .row__note, .row__sub, .status { font-size: 13.5px; }
+.nav__links { font-size: 14px; }
+.links .link { font-size: 15.5px; }
+.about__note { font-size: 1rem; }
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .nav__links { font-size: 13px; }
+}
+
+/* ---------- hero: the contour animation in an inset, rounded dark panel ---------- */
+.hero { padding: var(--panel-inset); }
+.hero__stage {
+  inset: var(--panel-inset);
+  border-radius: var(--panel-radius);
+  /* the same ground in CSS: dark from first paint, and without JS or canvas */
+  background:
+    radial-gradient(ellipse 55% 55% at 60% 42%, rgba(169, 207, 238, 0.22), rgba(169, 207, 238, 0) 100%),
+    linear-gradient(to top right, #07090c, #2f4a63);
+  /* palette read by js/hero.js; the ground above shows through the canvas */
+  --hero-ground: transparent;
+  --hero-line: 150, 170, 192;            /* blue-grey contours, quieter than the band */
+  --hero-band: 168, 214, 250;            /* the migrating band, now baby blue */
+  --hero-dust: #d6e6f4;
+}
+.hero__veil {
+  background: radial-gradient(ellipse 36% 30% at 26% 52%,
+    rgba(7, 9, 12, 0.45) 0%, rgba(7, 9, 12, 0.18) 50%, rgba(7, 9, 12, 0) 80%);
+}
+.hero__brand {
+  font-stretch: 125%;                    /* Archivo's wide cut */
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(3.2rem, 11vw, 8.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  color: #f2f5f8;
+}
+.hero__lead {                          /* the hero headline now */
+  color: #dfe6ed;
+  margin-top: 0;
+  font-size: clamp(1.75rem, 4.2vw, 3rem);
+  line-height: 1.14;
+  max-width: 24ch;
+}
+.hero__attr { color: #a3b0bd; font-size: clamp(13.5px, 1.2vw, 15.5px); margin-top: clamp(18px, 2vw, 26px); }
+.hero__scroll-line { background: #93a1af; }
+.hero__scroll-label { color: #93a1af; }
+.hero__scroll:hover .hero__scroll-label { color: var(--baby); }
+
+/* ---------- nav: light text over the panel, a light bar once scrolled ---------- */
+.nav__name { color: #f2f5f8; }
+.nav__links a { color: #dde5ec; }   /* >= 4.6:1 on the lightest part of the panel */
+.nav__links a:hover { color: var(--baby); }
+.nav__sep { color: rgba(255, 255, 255, 0.22); }
+.nav { transition: background 0.6s var(--ease), border-color 0.6s var(--ease); }
+.nav.is-scrolled { background: var(--bg); border-bottom-color: var(--line); }
+.nav.is-scrolled .nav__name { color: var(--text); }
+.nav.is-scrolled .nav__links a { color: var(--text-dim); }
+.nav.is-scrolled .nav__links a:hover { color: var(--accent); }
+.nav.is-scrolled .nav__sep { color: var(--line); }
+.nav__name, .nav__links a { transition: color 0.2s var(--ease), opacity 0.6s var(--ease); }
+
+/* ---------- sections: label with a baby-blue marker and a rule to the edge ---------- */
+.section { border-top: 0; }
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--text);
+  margin-bottom: clamp(24px, 3.5vw, 40px);
+}
+.eyebrow--accent { color: var(--text); }
+.eyebrow::before {
+  content: "";
+  flex: none;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--baby);
+}
+.eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.section__title {
+  font-family: var(--font-brand);
+  font-stretch: 125%;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  max-width: none;
+}
+
+/* ---------- project cards ---------- */
+.cards { gap: clamp(14px, 1.6vw, 20px); }
+.card {
+  background: var(--bg-raise);
+  border-color: var(--line);
+  border-radius: 18px;
+  padding: clamp(22px, 3.2vw, 38px);
+  box-shadow: 0 1px 0 rgba(13, 15, 19, 0.04);
+}
+.card__title { font-size: clamp(1.3rem, 2.5vw, 1.75rem); }
+
+/* links as pills: clear, tappable calls to action */
+.links { gap: 10px; margin-top: 20px; }
+.links .link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  line-height: 1.2;
+  background: transparent;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.links .link:hover { color: var(--text); border-color: var(--text); background: var(--baby-wash); }
+.card .links .link { background: var(--bg); }
+.card .links .link:hover { background: var(--baby-wash); }
+
+/* hover + glow (motion effects): recoloured from yellow to blue */
+@media (hover: hover) and (pointer: fine) {
+  [data-fx~="hover"] .card::after {
+    border-color: rgba(42, 95, 143, 0.38);
+    box-shadow: 0 22px 44px -28px rgba(34, 54, 74, 0.45);
+  }
+  [data-fx~="glow"] .card::before {
+    background: radial-gradient(circle, rgba(169, 207, 238, 0.30) 0%, rgba(169, 207, 238, 0) 65%);
+  }
+}
+
+/* ---------- research rows ---------- */
+.row__title { font-size: clamp(1.3rem, 2.5vw, 1.75rem); }
+
+/* ---------- about + contact ---------- */
+.about__photo { border-color: var(--line); box-shadow: 0 0 0 6px var(--bg-raise), 0 0 0 7px var(--line); }
+.contact__links { gap: 10px 32px; font-size: 1em; line-height: 1.7; }   /* same size as the About text */
+.contact__links .link { color: var(--text-body); border-bottom-color: var(--grey-line); }
+.contact__links .link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+@media (max-width: 560px) {
+  .hero__brand { font-size: clamp(2.9rem, 15vw, 4rem); }
+}
+
+/* GitHub links: the GitHub mark in front instead of a trailing arrow */
+:root { --gh-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'/%3E%3C/svg%3E"); }
+.link[href^="https://github.com"]::before {
+  content: "";
+  width: 1em; height: 1em;
+  margin-right: 0.45em;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--gh-mark) center / contain no-repeat;
+          mask: var(--gh-mark) center / contain no-repeat;
+}
+.contact__links .link[href^="https://github.com"], .links .link[href^="https://github.com"] { display: inline-flex; align-items: center; }
+
+/* ---------- project cards on desktop: shorter (less padding, wider text, tighter gaps) ---------- */
+@media (min-width: 900px) {
+  .card { padding: 24px 32px 26px; }
+  .card__title { margin-bottom: 8px; }
+  .card__body { max-width: 86ch; margin-bottom: 14px; line-height: 1.6; }
+  .card__tech { margin-bottom: 12px; }
+  .card__status { margin-bottom: 8px; }
+  .card .links { margin-top: 12px; }
+  .card .links .link { padding: 6px 13px; }
+}
+
+/* hero name line: on phones the "what I build" part gets its own line, no dangling dot */
+@media (max-width: 640px) {
+  .hero__attr-more { display: block; margin-top: 4px; }
+}
+
+/* front page: no wordmark in the nav, so keep the links on the right */
+.nav__links { margin-left: auto; }
+
+.nowrap { white-space: nowrap; }
+
+/* hero name line: types on letter by letter after the headline (pure CSS, like the
+   headline); data-fx "hero" switches it off with the rest of the hero reveal */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.anim[data-fx~="hero"] .hero__attr { animation: none; }
+.anim[data-fx~="hero"] .hero__type span[style] {
+  animation: fx-type 0.4s var(--ease) backwards;
+  animation-delay: calc(1.05s + var(--c) * 0.03s);
+}
+@keyframes fx-type { from { color: transparent; } }   /* colour, not opacity: no layer per letter */
+/* separator: rides inside the "D" letter so it fades with it (a lone animated "·" was not
+   repainted after its fade in Chrome); phones drop it and start a new line instead */
+@media (max-width: 640px) { .hero__attr-sep { display: none; } }
+
+/* desktop: the sections below the hero at 80% scale (what the page looks like at 80%
+   browser zoom); the hero and phones are unchanged */
+@media (min-width: 900px) {
+  main > .section, .footer, .nav, .hero__content, .hero__scroll-wrap { zoom: 0.8; }
+}
+
+.hero__scroll-label { text-transform: uppercase; }
