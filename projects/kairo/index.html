@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAIRO · OPARLI</title>
+  <meta name="description" content="KAIRO: a proactive AI assistant that learns your day from your phone and speaks first, at the moment you can act." />
+
+  <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../../img/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../../css/style.css?v=l3" />
+  <link rel="stylesheet" href="../../css/case.css?v=l3" />
+  <link rel="stylesheet" href="../../css/case-light.css?v=l3" />
+</head>
+<body>
+
+  <header class="nav is-scrolled" id="nav">
+    <div class="nav__inner">
+      <a href="../../index.html" class="nav__name">OPARLI</a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="../../index.html#projects">Projects</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#research">Research</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#about">About</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="case">
+    <a href="../../index.html#projects" class="case__back">← Back to projects</a>
+
+    <header class="case__head">
+      <p class="eyebrow eyebrow--accent">Project · in private testing</p>
+      <h1 class="case__title">KAIRO</h1>
+      <p class="case__standfirst">
+        A proactive AI assistant for the iPhone. It learns your places, routines and sleep from
+        the phone itself and speaks first, at the moment you can act, instead of waiting for you
+        to type. A rule-based engine decides when to speak and what the facts are; an LLM only
+        turns those facts into words, and every output is checked before anyone sees it.
+      </p>
+      <p class="case__meta mono">
+        Swift · SwiftUI · Core Location · Python · FastAPI · SQLite · LLM API · pytest
+        &nbsp;·&nbsp; source private
+      </p>
+      <p class="status mono"><span class="dot" aria-hidden="true">●</span>Running on my own iPhone with a live backend; the real-data study is in progress</p>
+    </header>
+
+    <ol class="path">
+
+      <li class="stage" id="problem">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">01 · The problem</p>
+        <h2 class="stage__title">Reminders fire at a fixed time, not when you can act</h2>
+        <p class="stage__body">
+          A reminder at 18:00 arrives whether you are still at your desk or already on the train.
+          Assistants wait for you to open them and type. Neither knows your day.
+        </p>
+        <p class="stage__body">
+          Kairo learns when <em>you</em> actually do things, from signals the phone already has,
+          and targets the moment you will notice and act. Every result is measured against a
+          fixed reminder and against a perfect-timing oracle.
+        </p>
+      </li>
+
+      <li class="stage" id="demo">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">02 · The app</p>
+        <h2 class="stage__title">A day with Kairo, recorded running live</h2>
+        <p class="stage__body">
+          Onboarding asks how close you feel to where you want to be and where the gap is, then
+          sketches a first picture of you with two guesses to confirm. After that, Today holds
+          short cards with one-tap answers, the Diary writes your day from what happened, You
+          shows what Kairo has learned and how sure it is, and the evening review lets you
+          correct it in a tap. Jump to any part below.
+        </p>
+
+        <figure class="demo" id="kairo-demo">
+          <div class="demo__stage">
+            <video class="demo__video" id="kairo-video" src="kairo-demo.mp4" poster="kairo-poster.jpg"
+                   muted playsinline loop preload="metadata"
+                   aria-label="Screen recording of the Kairo app: onboarding, Today, adding a reminder, the diary, the You page and the evening review"></video>
+            <button class="demo__toggle mono" type="button" id="kairo-toggle" aria-pressed="false">Play</button>
+          </div>
+          <div class="demo__chapters" id="kairo-chapters" role="group" aria-label="Jump to a part of the demo">
+            <button class="pviz__btn" type="button" data-t="0">Morning</button>
+            <button class="pviz__btn" type="button" data-t="12.6">Onboarding</button>
+            <button class="pviz__btn" type="button" data-t="57.43">Day 1</button>
+            <button class="pviz__btn" type="button" data-t="62.33">Today</button>
+            <button class="pviz__btn" type="button" data-t="80.57">Add anything</button>
+            <button class="pviz__btn" type="button" data-t="95.37">Diary</button>
+            <button class="pviz__btn" type="button" data-t="104.73">You</button>
+            <button class="pviz__btn" type="button" data-t="117.13">Evening review</button>
+            <button class="pviz__btn" type="button" data-t="130.33">Weekly recap</button>
+          </div>
+          <figcaption class="pviz__note">
+            Recorded from the design prototype with real taps, drags and typing. The "Add
+            anything" flow, where you type "call mum after work" and Kairo turns it into a
+            reminder for the moment you leave work, is the design for the next version and is not
+            in the app yet.
+          </figcaption>
+        </figure>
+      </li>
+
+      <li class="stage" id="how">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">03 · How it decides</p>
+        <h2 class="stage__title">The engine owns the timing and the facts; the LLM owns the language</h2>
+        <p class="stage__body">
+          <strong>On the phone (Swift).</strong> Stay detection turns GPS and motion into stays,
+          a place learner turns stays into your places, and a notification budget decides what
+          may interrupt you: only real stays, at most one live notification per place a day, at
+          most five a day, at least 60 minutes apart, never at night. Everything else waits for
+          the evening review. The daily guesses are sealed on the phone in the morning and scored
+          in the evening.
+        </p>
+        <p class="stage__body">
+          <strong>On the server (Python, FastAPI).</strong> The phone sends compact stay events
+          over a versioned REST API. The server replays the same engine on the event log, so
+          every answer can be rebuilt from the events, and serves today's cards, the diary and
+          the weekly recap.
+        </p>
+        <p class="stage__body">
+          <strong>The LLM.</strong> It is called at fixed points with a typed set of facts and
+          only writes: the diary and the recap. Every place, time and number in its text is
+          checked against those facts; a failed check shows a fixed template instead, and the
+          reason is logged. Newer jobs (questions, a reply in the evening review, a noticer)
+          are built behind switches and run in shadow first: logged and scored, never shown.
+        </p>
+        <p class="stage__body">
+          The same logic exists in Python, where it is designed and tested, and in Swift, where it
+          runs on the phone. Parity tests feed both the same input and require the same output.
+        </p>
+      </li>
+
+      <li class="stage" id="privacy">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">04 · Privacy by design</p>
+        <h2 class="stage__title">Raw location never leaves the phone</h2>
+        <p class="stage__body">
+          Coordinates stay on the device. The server receives a random key per place, its
+          category and clock times, and the upload endpoint refuses anything that contains a
+          position or free text. What you write in your own words stays on the phone too: a test
+          fills every such field with a marker string and fails if anything the phone sends
+          carries it. Users can export or delete everything the server holds.
+        </p>
+      </li>
+
+      <li class="stage" id="evaluation">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">05 · Evaluation</p>
+        <h2 class="stage__title">Learned timing against a fixed reminder and an oracle</h2>
+        <p class="stage__body">
+          Before real users, every idea runs on a simulator of synthetic people: a city, personas
+          with their own habits, phone signals and iOS permissions. Parameters are tuned on dev
+          seeds only and reported once on held-out seeds. The question: on what share of days
+          does a person do their goal when Kairo picks the moment?
+        </p>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__num"><span data-countup="0.31" data-decimals="2">0</span></div>
+            <div class="stat__label">learned timing, week 4 (176/560)</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num"><span data-countup="0.25" data-decimals="2">0</span></div>
+            <div class="stat__label">fixed reminder, best week</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num"><span data-countup="0.60" data-decimals="2">0</span></div>
+            <div class="stat__label">oracle, perfect timing</div>
+          </div>
+        </div>
+
+        <div class="bench" aria-label="Share of days the goal was done, by timing method">
+          <p class="bench__headline">Share of days the goal was done, week 4</p>
+          <div class="bench__row">
+            <span>Fixed</span>
+            <span class="bench__track"><span class="bench__fill" data-width="25%"></span></span>
+            <span>0.25</span>
+          </div>
+          <div class="bench__row">
+            <span>Learned</span>
+            <span class="bench__track"><span class="bench__fill bench__fill--accent" data-width="31%"></span></span>
+            <span>0.31</span>
+          </div>
+          <div class="bench__row">
+            <span>Oracle</span>
+            <span class="bench__track"><span class="bench__fill" data-width="60%"></span></span>
+            <span>0.60</span>
+          </div>
+        </div>
+        <p class="stat__caption">
+          Read goal, fresh seeds 25 to 34, 560 person-days per week: learned timing rises from
+          0.27 (149/560) in week 1 to 0.31 (176/560) in week 4. It beats a fixed reminder, but it
+          is far from the oracle, which is why the real-data study matters.
+        </p>
+        <p class="stage__body">
+          The real-data study runs on my own iPhone in two phases: a plain logger as the
+          baseline, then the product, both with a randomised nudge experiment, so the effect is
+          measured against days without a nudge rather than assumed.
+        </p>
+      </li>
+
+      <li class="stage" id="battery">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">06 · Battery</p>
+        <h2 class="stage__title">GPS only on a walk the pedometer confirms</h2>
+        <p class="stage__body">
+          Recording GPS all day costs too much battery for a real app. Measured with MetricKit
+          first, the fix is an adaptive mode: a rule-based state machine that wakes GPS only on a
+          walk confirmed by the pedometer, switches it off after three minutes still, and keeps
+          geofences and an hourly heartbeat as backups. Replayed on my own recorded days, it
+          needed about 3% of the precise GPS fixes and still found 29 of 31 stays. It runs in
+          shadow next to full GPS until a keep-alive test confirms iOS keeps the app awake.
+        </p>
+      </li>
+
+      <li class="stage" id="next">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">07 · In progress</p>
+        <h2 class="stage__title">Next: the real-data result, adaptive GPS, then testers</h2>
+        <p class="stage__body">
+          Finish the study and report learned timing against the fixed baseline on real days.
+          Switch the adaptive mode on once the keep-alive test passes. Merge the shadow LLM jobs
+          that prove themselves, build the "Add anything" box, and open the app to testers.
+        </p>
+      </li>
+
+    </ol>
+  </main>
+
+  <script src="../../js/ease.js?v=l3" defer></script>
+  <script src="../../js/case.js?v=l3" defer></script>
+  <script src="../../js/kairo-demo.js?v=l3" defer></script>
+</body>
+</html>

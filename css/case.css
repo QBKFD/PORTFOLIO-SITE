@@ -670,3 +670,36 @@
 .fwviz__btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .fwviz__btns .pviz__btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 560px) { .fwviz__canvas { height: 230px; } }
+
+/* ---------- demo video (Kairo): a phone recording on the page ground ---------- */
+.demo { margin: 28px 0 0; }
+.demo__stage {
+  position: relative;
+  width: min(332px, 100%);
+  border-radius: 28px;
+}
+.demo__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 664 / 1308;
+  background: var(--bg);
+  cursor: pointer;
+}
+.demo__toggle {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.demo__toggle:hover { border-color: var(--accent); color: var(--accent); }
+.demo__chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; max-width: 620px; }
+.demo__chapters .pviz__btn { padding: 6px 12px; font-size: 12px; }
+.demo__chapters .pviz__btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
