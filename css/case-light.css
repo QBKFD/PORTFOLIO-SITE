@@ -26,7 +26,8 @@ body { font-size: 17px; }
 
 /* ---------- nav: the light bar the front page shows once scrolled ---------- */
 .nav, .nav.is-scrolled { background: var(--bg); border-bottom-color: var(--line); }
-.nav__name { color: var(--text); }
+/* no wordmark on the case pages (as on the front page), so keep the links on the right */
+.nav__links { margin-left: auto; }
 .nav__links a { color: var(--text-dim); transition: color 0.2s var(--ease); }
 .nav__links a:hover { color: var(--accent); }
 .nav__sep { color: var(--line); }
