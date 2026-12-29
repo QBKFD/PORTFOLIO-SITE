@@ -703,3 +703,33 @@
 .demo__chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; max-width: 620px; }
 .demo__chapters .pviz__btn { padding: 6px 12px; font-size: 12px; }
 .demo__chapters .pviz__btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- deposit pass-through scenes (reuse the .sviz frame) ---------- */
+.dp { max-width: 680px; }
+.dp .sviz__canvas { touch-action: pan-y; }
+.dp__picks { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.dp__line--eur { border-top-style: dashed; border-color: var(--grey-line); }
+.dp__line--nl { border-color: var(--text); }
+.dp__line--be { border-color: var(--accent); }
+.dp .sviz__legend b { display: inline-block; min-width: 6ch; margin-left: 4px; }
+.dp__scrub { margin-top: 14px; font-size: 12.5px; }
+.dp__scrub > span { min-width: 9ch; color: var(--text); }
+.dp__scrub input[type="range"] { min-width: 0; height: 28px; }
+.dp__strip { display: block; width: 100%; height: 74px; margin-top: 14px; }
+.dp__note { min-height: 5.1em; }
+.dp__money { margin: 4px 0 8px; font-family: var(--font-mono); font-size: 12.5px; color: var(--text-dim); }
+.dp__money b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.dp__money.is-neg b { color: var(--sell, #b4533a); }
+@media (max-width: 560px) {
+  .dp__models { width: 100%; }
+  .dp__models button { flex: 1; padding-inline: 4px; }
+  .dp__note { min-height: 8.5em; }
+}

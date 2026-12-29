@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deposit pass-through under stress · OPARLI</title>
+  <meta name="description" content="An interactive out-of-sample test of the standard deposit pricing model on Dutch and Belgian savings rates, 2022 to 2026." />
+
+  <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../../img/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../../css/style.css?v=l2" />
+  <link rel="stylesheet" href="../../css/case.css?v=d1" />
+  <link rel="stylesheet" href="../../css/case-light.css?v=d1" />
+</head>
+<body>
+
+  <!-- nav: on case pages the wordmark is always shown -->
+  <header class="nav is-scrolled" id="nav">
+    <div class="nav__inner">
+      <nav class="nav__links" aria-label="Primary">
+        <a href="../../index.html#projects">Projects</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#research">Research</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#about">About</a>
+        <span class="nav__sep" aria-hidden="true">·</span>
+        <a href="../../index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="case">
+    <a href="../../index.html#research" class="case__back">← Back to research</a>
+
+    <header class="case__head">
+      <p class="eyebrow eyebrow--accent">Research</p>
+      <h1 class="case__title">Deposit pass-through under stress</h1>
+      <p class="case__standfirst">
+        How wrong would the standard deposit pricing model have been about Dutch and Belgian
+        savings rates, if you had fitted it just before the ECB raised rates?
+      </p>
+      <p class="case__meta mono">
+        Error correction models · Dynamic forecasts · Diebold-Mariano · NII impact
+        &nbsp;·&nbsp; <a href="https://github.com/QBKFD/NMD-PASSTHROUGH-BACKTEST" target="_blank" rel="noopener">GitHub</a>
+      </p>
+      <p class="case__note">
+        Personal project on public ECB data. It does not use or describe any employer's data,
+        models or methodology.
+      </p>
+    </header>
+
+    <ol class="path">
+
+      <li class="stage" id="question">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">01 · The question</p>
+        <h2 class="stage__title">Twenty years of falling rates, then a shock</h2>
+        <p class="stage__body">
+          When market rates move, banks pass only part of the change on to savers, and with a
+          delay. Banks model that with a pass-through model, usually fitted on a long history.
+          Up to 2021 that history was mostly falling rates and rates stuck near zero. Then the
+          ECB went from −0.5% to 4% in about a year.
+        </p>
+
+        <div class="sviz dp" id="dp-history" role="group" aria-label="Interactive: market and savings rates from 2000 to 2026">
+          <canvas class="sviz__canvas" aria-hidden="true"></canvas>
+          <div class="sviz__legend">
+            <span><span class="sviz__line dp__line--eur" aria-hidden="true"></span>3M Euribor <b data-out="eur"></b></span>
+            <span><span class="sviz__line dp__line--nl" aria-hidden="true"></span>NL savings <b data-out="nl"></b></span>
+            <span><span class="sviz__line dp__line--be" aria-hidden="true"></span>BE savings <b data-out="be"></b></span>
+          </div>
+          <label class="rviz__slider dp__scrub"><span data-out="date"></span>
+            <input type="range" min="0" max="318" value="318" step="1" aria-label="Month" />
+          </label>
+          <p class="sviz__note">
+            Drag through time. The shaded years are the test: no model on this page saw them.
+            Belgian data has a gap from 2003 to 2006, so its models start after it.
+          </p>
+        </div>
+      </li>
+
+      <li class="stage" id="forecast">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">02 · The test</p>
+        <h2 class="stage__title">The training window matters more than the model</h2>
+        <p class="stage__body">
+          Each model is fitted once and then left alone. From January 2022 it gets the real
+          market rate, but every month builds on its own last prediction, never on the savings
+          rate banks actually paid. For the Dutch linear model, eight more years of training
+          data cut the error by about two thirds.
+        </p>
+
+        <div class="sviz dp" id="dp-forecast" role="group" aria-label="Interactive: actual savings rate against model forecasts">
+          <div class="dp__picks">
+            <div class="tviz__seg" role="group" aria-label="Country">
+              <button type="button" data-dp="country" data-v="NL">Netherlands</button>
+              <button type="button" data-dp="country" data-v="BE">Belgium</button>
+            </div>
+            <div class="tviz__seg" role="group" aria-label="Last year of training data">
+              <button type="button" data-dp="window" data-v="2013">Trained to 2013</button>
+              <button type="button" data-dp="window" data-v="2021">Trained to 2021</button>
+            </div>
+            <div class="tviz__seg dp__models" role="group" aria-label="Model">
+              <button type="button" data-dp="model" data-v="linear">Linear</button>
+              <button type="button" data-dp="model" data-v="ma60">5-year average</button>
+              <button type="button" data-dp="model" data-v="asym">Asymmetric</button>
+              <button type="button" data-dp="model" data-v="asymma">Average + asym.</button>
+            </div>
+          </div>
+          <canvas class="sviz__canvas sviz__canvas--tall" aria-hidden="true"></canvas>
+          <div class="sviz__legend">
+            <span><span class="sviz__line dp__line--nl" aria-hidden="true"></span>What banks paid <b data-out="actual"></b></span>
+            <span><span class="sviz__line dp__line--be" aria-hidden="true"></span>Forecast <b data-out="pred"></b></span>
+            <span>Gap <b data-out="gap"></b></span>
+          </div>
+          <label class="rviz__slider dp__scrub"><span data-out="date"></span>
+            <input type="range" min="0" max="54" value="54" step="1" aria-label="Forecast month" />
+          </label>
+          <div class="sviz__controls">
+            <button class="pviz__btn" type="button" data-replay>Replay</button>
+            <span class="rviz__ic">typical error (RMSE)<b data-out="rmse"></b></span>
+          </div>
+          <p class="sviz__note dp__note" data-out="note" aria-live="polite"></p>
+        </div>
+      </li>
+
+      <li class="stage" id="rule">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">03 · The one-number rule</p>
+        <h2 class="stage__title">Can you beat the models with a single number?</h2>
+        <p class="stage__body">
+          The simplest possible rule: whenever the market rate moves, the savings rate moves by
+          a fixed share of it. Pick that share, called β, and see how many models you beat.
+        </p>
+
+        <div class="sviz dp" id="dp-rule" role="group" aria-label="Interactive: a fixed pass-through rule against the models">
+          <div class="dp__picks">
+            <div class="tviz__seg" role="group" aria-label="Country">
+              <button type="button" data-dp="country" data-v="NL">Netherlands</button>
+              <button type="button" data-dp="country" data-v="BE">Belgium</button>
+            </div>
+          </div>
+          <canvas class="sviz__canvas" aria-hidden="true"></canvas>
+          <div class="sviz__legend">
+            <span><span class="sviz__line dp__line--nl" aria-hidden="true"></span>What banks paid</span>
+            <span><span class="sviz__line dp__line--be" aria-hidden="true"></span>Your rule</span>
+          </div>
+          <label class="rviz__slider dp__scrub"><span>β = <b data-out="beta"></b></span>
+            <input type="range" min="0.10" max="0.70" value="0.50" step="0.01" aria-label="Pass-through share, beta" />
+          </label>
+          <div class="sviz__controls">
+            <span class="rviz__ic">your error<b data-out="rmse"></b></span>
+            <span class="rviz__ic">models beaten<b data-out="beaten"></b></span>
+          </div>
+          <canvas class="dp__strip" aria-hidden="true"></canvas>
+          <p class="sviz__note dp__note" data-out="note" aria-live="polite"></p>
+        </div>
+        <p class="stat__caption">
+          You are choosing with hindsight, which a bank in 2021 could not do. Using only the β
+          each sample estimated itself, no model is significantly better than this rule, and
+          4 of the 20 are significantly worse (Diebold-Mariano, 5% level).
+        </p>
+      </li>
+
+      <li class="stage" id="nii">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">04 · What it costs</p>
+        <h2 class="stage__title">A small gap, every month, on a large balance</h2>
+        <p class="stage__body">
+          A wrong savings rate means a wrong plan for net interest income (NII). This takes a
+          made-up savings book of EUR 100bn, held constant, and adds up the difference between
+          the interest the model planned to pay and what banks really paid.
+        </p>
+
+        <div class="sviz dp" id="dp-nii" role="group" aria-label="Interactive: cumulative net interest income surprise">
+          <div class="dp__picks">
+            <div class="tviz__seg" role="group" aria-label="Country">
+              <button type="button" data-dp="country" data-v="NL">Netherlands</button>
+              <button type="button" data-dp="country" data-v="BE">Belgium</button>
+            </div>
+            <div class="tviz__seg" role="group" aria-label="Last year of training data">
+              <button type="button" data-dp="window" data-v="2013">Trained to 2013</button>
+              <button type="button" data-dp="window" data-v="2021">Trained to 2021</button>
+            </div>
+            <div class="tviz__seg dp__models" role="group" aria-label="Model">
+              <button type="button" data-dp="model" data-v="linear">Linear</button>
+              <button type="button" data-dp="model" data-v="ma60">5-year average</button>
+              <button type="button" data-dp="model" data-v="asym">Asymmetric</button>
+              <button type="button" data-dp="model" data-v="asymma">Average + asym.</button>
+            </div>
+          </div>
+          <p class="dp__money"><b data-out="money"></b> <span data-out="moneylabel"></span></p>
+          <canvas class="sviz__canvas" aria-hidden="true"></canvas>
+          <div class="sviz__controls">
+            <button class="pviz__btn" type="button" data-replay>Replay</button>
+          </div>
+          <p class="sviz__note dp__note" data-out="note" aria-live="polite"></p>
+        </div>
+      </li>
+
+      <li class="stage" id="limits">
+        <span class="stage__node" aria-hidden="true"></span>
+        <p class="stage__label">05 · Limits</p>
+        <h2 class="stage__title">What this does not show</h2>
+        <p class="stage__body">
+          This is one rate cycle, so about 55 connected months and not much statistical power.
+          "No significant difference" means this cycle cannot tell two forecasts apart, not
+          that they are equally good.
+        </p>
+        <p class="stage__body">
+          It covers pricing only. A real deposit model also needs to say how much money
+          customers move when rates change, and how long the rest stays. The ECB rates are
+          averages across products, so promotions and loyalty bonuses are hidden inside them.
+        </p>
+      </li>
+
+    </ol>
+  </main>
+
+  <script src="../../js/ease.js?v=l2" defer></script>
+  <script src="../../js/case.js?v=l2" defer></script>
+  <script src="../../js/data-deposits.js?v=d1" defer></script>
+  <script src="../../js/scene-deposits.js?v=d1" defer></script>
+</body>
+</html>

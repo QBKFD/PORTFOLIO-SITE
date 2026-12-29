@@ -16,7 +16,7 @@
 
   --accent: #2a5f8f;      /* ink blue: buy / positive / highlight */
   --accent-dim: #2a5f8f;
-  --sell: #b4533a;        /* muted rust: sell / negative, only in the trading scenes */
+  --sell: #b4533a;        /* muted rust: sell / negative, only in the trading and NII scenes */
   --baby: #a9cfee;
   --baby-wash: rgba(169, 207, 238, 0.35);
 }
